@@ -14,7 +14,6 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="부부 교대 보드">
 <meta property="og:description" content="마지막 수유, 기저귀, 약, 잠을 두 휴대폰에서 함께 봐요. 가입 없이 써요.">
-<meta property="og:url" content="https://gyodae.gyodae.workers.dev/">
 <meta property="og:image" content="https://gyodae.gyodae.workers.dev/og.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <link rel="icon" href="/icon.png"><link rel="apple-touch-icon" href="/icon.png">
@@ -28,7 +27,7 @@
   <h1>부부 교대 보드</h1>
   <p class="lead" id="startmsg">마지막 수유, 기저귀, 약, 잠이 언제였는지 두 휴대폰에서 함께 봐요.</p>
   <button type="button" class="main" id="make">보드 만들기</button>
-  <p>가입은 없어요. 만든 뒤 나오는 링크를 상대방에게 보내면 됩니다. 이미 링크를 받았다면 그 링크로 여세요.</p>
+  <p>가입은 없어요. 만든 뒤 ‘초대하기’로 링크를 상대방에게 보내면 됩니다. 이미 링크를 받았다면 그 링크로 여세요.</p>
   <p><a href="/privacy">개인정보와 문의</a></p>
 </main>
 
@@ -50,7 +49,7 @@
     <div id="cards" hidden></div>
   </div>
   <p id="warn" role="alert" hidden></p>
-  <div id="invite" hidden><p>아직 혼자 쓰고 있어요. 링크를 보내면 상대방도 바로 볼 수 있어요.</p><button type="button" class="share">초대하기</button><button type="button" class="ghost" id="later">나중에</button></div>
+  <div id="invite" hidden><p>아직 상대방 기록이 없어요. 초대 링크를 보내면 상대방도 바로 볼 수 있어요.</p><button type="button" class="share">초대하기</button><button type="button" class="ghost" id="later">나중에</button></div>
   <div id="naming" hidden><p>아이 이름을 넣으면 화면에 함께 보여요. 쌍둥이는 따로 기록할 수 있어요.</p><button type="button" id="name">이름 넣기</button><button type="button" class="ghost" id="namelater">나중에</button></div>
   <main>
     <section id="last"><h2 class="sr">마지막 기록</h2>
@@ -89,8 +88,8 @@
   <p id="medstate" role="status"></p>
   <div id="medlist"></div>
   <label class="field">약 이름<input id="medname" maxlength="20" autocomplete="off" enterkeyhint="done"></label>
-  <div class="foot"><button class="main">먹였어요</button><button type="button" class="ghost" data-close>닫기</button></div>
-  <p class="note">용량과 먹이는 간격은 알려드리지 않아요. 약 설명서나 의사, 약사의 안내를 따르세요.</p>
+  <div class="foot"><button class="main" id="medgo">먹였어요</button><button type="button" class="ghost" data-close>닫기</button></div>
+  <p class="note">중복 알림은 1시간 안에 같은 이름으로 기록했을 때만 떠요. 알림이 없어도 먹여도 된다는 뜻은 아니에요. 용량과 먹이는 간격은 알려드리지 않아요. 약 설명서나 의사, 약사의 안내를 따르세요.</p>
 </form></dialog>
 
 <dialog id="who" aria-labelledby="who-h"><form>
@@ -106,13 +105,14 @@
   <h2 id="send-h">누구에게 보내나요?</h2>
   <button type="button" class="line" id="sendboard"><b>함께 돌보는 사람 초대</b><span>우리 집 보드의 열쇠예요. 받은 사람은 모든 기록을 보고, 고치고, 지울 수 있어요. 단체방이나 게시판에는 올리지 마세요.</span></button>
   <button type="button" class="line" id="sendsite"><b>다른 가족에게 소개</b><span>서비스 주소만 보내요. 우리 집 기록은 보이지 않아요.</span></button>
-  <p class="note">주소창의 주소를 복사하면 우리 집 보드가 열려요. 소개할 때는 꼭 여기서 보내세요.</p>
+  <p class="note">주소창의 주소를 복사하거나 브라우저의 공유 버튼을 쓰면 우리 집 보드가 열려요. 소개할 때는 꼭 여기서 보내세요.</p>
   <div class="foot"><button type="button" class="ghost" data-close>닫기</button></div>
 </form></dialog>
 
 <dialog id="kids" aria-labelledby="kids-h"><form>
   <h2 id="kids-h">아이 이름</h2>
   <p>태명이나 별명도 괜찮아요. 쌍둥이라면 아이를 추가해 따로 기록하세요.</p>
+  <p id="kidmsg" role="alert" hidden>상대방이 방금 아이 정보를 바꿔서 함께 반영했어요. 확인하고 다시 저장해 주세요.</p>
   <div id="kidrows"></div>
   <button type="button" id="addkid">아이 추가</button>
   <div class="foot"><button class="main">저장</button><button type="button" class="ghost" data-close>닫기</button></div>
@@ -142,8 +142,8 @@
   <button type="button" class="line" id="setml"><b>기본 수유량</b><span id="nowml"></span></button>
   <button type="button" class="line" id="rename"><b>내 이름 바꾸기</b><span id="myname"></span></button>
   <button type="button" class="line" id="rotate"><b>링크 새로 만들기</b><span>링크가 다른 사람에게 알려졌을 때 쓰세요. 기록은 옮기고 이전 링크는 끊어요.</span></button>
-  <button type="button" class="line danger" id="wipe"><b>보드 지우기</b><span>두 휴대폰의 기록이 모두 사라지고 되돌릴 수 없어요.</span></button>
-  <p class="note">기록은 이 휴대폰에서 암호화한 뒤 저장해서 서버에서는 내용을 볼 수 없어요. 30일이 지난 기록과 90일 동안 열지 않은 보드는 자동으로 지워져요. 링크를 잃어버리면 기록을 되찾을 수 없으니, 브라우저 메뉴에서 홈 화면에 추가해 두세요. <a href="/privacy">개인정보와 문의</a></p>
+  <button type="button" class="line danger" id="wipe"><b>보드 지우기</b><span>함께 쓰는 모든 사람이 더는 쓸 수 없어요. 서버와 이 휴대폰의 기록을 지우고, 다른 휴대폰에 받아 둔 기록은 남을 수 있어요.</span></button>
+  <p class="note">기록은 이 휴대폰에서 암호화한 뒤 보내서 서버에서는 내용을 볼 수 없어요. 30일이 지난 기록과 90일 동안 열지 않은 보드는 자동으로 지워져요. 링크를 잃어버리면 기록을 되찾을 수 없으니, 브라우저 메뉴에서 홈 화면에 추가해 두세요. <a href="/privacy">개인정보와 문의</a></p>
   <div class="foot"><button type="button" class="ghost" data-close>닫기</button></div>
 </form></dialog>
 </body>

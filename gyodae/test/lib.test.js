@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ago, span, clean, seal, unseal, openKeys, randomId, when, detail } from '../public/lib.js';
+import { ago, span, clean, seal, unseal, openKeys, randomId, when, detail, cleanMed, medKey } from '../public/lib.js';
 
 test('지난 시간 표시', () => {
   const m = 60000;
@@ -23,6 +23,10 @@ test('아는 모양의 기록만 남긴다', () => {
   assert.deepEqual(clean({ k: 'kid', at: 5, i: 2, name: ' 서안 ', ml: 120, x: 1 }), { k: 'kid', at: 5, i: 2, name: '서안', ml: 120 });
   assert.deepEqual(clean({ k: 'kid', at: 5, i: 1, name: '', ml: 501 }), { k: 'kid', at: 5, i: 1 }); assert.equal(clean({ k: 'kid', at: 5, i: 0 }), null);
   assert.equal(clean({ k: 'sleep', at: 5, c: 2 }).c, 2); assert.equal('c' in clean({ k: 'sleep', at: 5, c: 1 }), false); assert.equal('c' in clean({ k: 'sleep', at: 5, c: '2' }), false);
+});
+test('약 이름', () => {
+  assert.equal(cleanMed(' 타이\u200b레놀\u202e \n 시럽 '), '타이레놀 시럽'); assert.equal(cleanMed('\u200b'), ''); assert.equal(cleanMed('가'.repeat(19) + '👶'), '가'.repeat(19));
+  assert.equal(medKey('타이 레놀 A'), medKey('타이레놀a')); assert.notEqual(medKey('타이레놀'), medKey('타이레놀시럽')); assert.equal(cleanMed('타이레놀'.normalize('NFD')), '타이레놀');
 });
 test('암호화', async () => {
   const a = await openKeys(randomId()), b = await openKeys(randomId()), id = randomId(), ev = { k: 'med', at: 5, by: '엄마', name: '비타민D' };

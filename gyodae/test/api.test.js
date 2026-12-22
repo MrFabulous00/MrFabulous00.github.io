@@ -28,6 +28,14 @@ test('저장, 이어 받기, 고치기, 지우기, 보드끼리 분리', async (
   assert.deepEqual((await go('GET', 'events?since=0', b)).j.events, []);
   assert.equal((await go('DELETE', 'board', a)).s, 200); assert.equal((await go('GET', 'events', a)).s, 404); assert.equal((await go('GET', 'events', b)).s, 200);
 });
+test('새 기록이 있으면 조건부로 지우지 않는다', async () => {
+  const t = await board(), x = id(); await go('POST', 'events', t, { items: [{ id: x, data: 'a' }] });
+  const { seq } = (await go('GET', 'events?since=0', t)).j; await go('POST', 'events', t, { items: [{ id: id(), data: 'b' }] });
+  assert.equal((await go('DELETE', 'board?seq=' + seq, t)).s, 409); let r = await go('GET', 'events?since=' + seq, t); assert.equal(r.j.events.length, 1, '거절했을 때는 기록이 그대로다');
+  assert.equal((await go('GET', 'events?since=0', t)).j.events.length, 2); assert.equal((await go('DELETE', "board?seq=x", t)).s, 400);
+  r = await go('DELETE', 'board?seq=' + r.j.seq, t); assert.deepEqual([r.s, r.j.gone], [200, false]); assert.equal((await go('GET', 'events', t)).s, 404);
+  r = await go('DELETE', 'board?seq=0', t); assert.deepEqual([r.s, r.j.gone], [200, true]);
+});
 test('잘못된 입력 거절', async () => {
   const t = await board(), x = id();
   for (const b of ['{', {}, { items: [] }, { items: [{ id: '../x', data: 'a' }] }, { items: [{ id: x, data: '<b>' }] }, { items: [{ id: x, data: 'a'.repeat(1001) }] }, { items: [{ id: x }] }, { items: [{ id: x, data: 'a' }, { id: x, data: 'b' }] }, { items: Array.from({ length: 201 }, () => ({ id: id(), data: 'a' })) }])

@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "wrangler d1 migrations apply gyodae --local && wrangler dev",
+    "dev": "wrangler d1 migrations apply gyodae --local && wrangler dev --test-scheduled",
     "test": "node --test"
   },
   "devDependencies": {

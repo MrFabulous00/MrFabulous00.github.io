@@ -1,3 +1,4 @@
+const VER = 2;                 // public/app.js의 VER와 같게 둔다. 예전 화면이 열려 있으면 다시 열라고 알린다
 const DAY = 86400000;
 const KEEP = 30 * DAY;         // 기록 보관 기간
 const IDLE = 90 * DAY;         // 아무도 열지 않은 보드를 지우는 기간
@@ -36,13 +37,14 @@ function readItems(text, now) {
 async function pull(db, id, url, now) {
   const since = Number(url.searchParams.get('since') ?? 0);
   if (!Number.isSafeInteger(since) || since < 0) return fail(400, 'bad_since');
-  const board = await db.prepare('SELECT seen FROM boards WHERE id = ?').bind(id).first();
+  const board = await db.prepare('SELECT seen, seq FROM boards WHERE id = ?').bind(id).first();
   if (!board) return fail(404, 'no_board');
   if (now - board.seen > DAY) await db.prepare('UPDATE boards SET seen = ? WHERE id = ?').bind(now, id).run();
   const { results } = await db
     .prepare('SELECT id, seq, data FROM events WHERE board = ? AND seq > ? ORDER BY seq')
     .bind(id, since).all();
-  return json({ now, seq: results.at(-1)?.seq ?? since, events: results.map(({ id, data }) => ({ id, data })) });
+  // board.seq를 먼저 읽었으므로 그 번호까지의 기록은 모두 results에 있다
+  return json({ now, v: VER, seq: Math.max(board.seq, results.at(-1)?.seq ?? 0), events: results.map(({ id, data }) => ({ id, data })) });
 }
 
 async function push(db, id, request, now) {
@@ -88,11 +90,15 @@ async function api(request, env) {
   if (route === 'GET /api/events') return pull(db, id, url, now);
   if (route === 'POST /api/events') return push(db, id, request, now);
   if (route === 'DELETE /api/board') {
-    await db.batch([
-      db.prepare('DELETE FROM events WHERE board = ?').bind(id),
-      db.prepare('DELETE FROM boards WHERE id = ?').bind(id),
+    // seq를 주면 그 뒤에 새 기록이 없을 때만 지운다. 링크를 바꾸는 사이에 온 기록을 잃지 않게 한다
+    const seq = Number(url.searchParams.get('seq') ?? Number.MAX_SAFE_INTEGER);
+    if (!Number.isSafeInteger(seq) || seq < 0) return fail(400, 'bad_seq');
+    const [, cut, left] = await db.batch([
+      db.prepare('DELETE FROM events WHERE board = ?1 AND EXISTS (SELECT 1 FROM boards WHERE id = ?1 AND seq <= ?2)').bind(id, seq),
+      db.prepare('DELETE FROM boards WHERE id = ? AND seq <= ? RETURNING id').bind(id, seq),
+      db.prepare('SELECT 1 FROM boards WHERE id = ?').bind(id),
     ]);
-    return json({ now });
+    return left.results.length ? fail(409, 'newer') : json({ now, gone: !cut.results.length });   // gone: 이미 없던 보드
   }
   return fail(404, 'no_route');
 }

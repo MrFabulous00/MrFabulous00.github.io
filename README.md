@@ -18,7 +18,8 @@ npm run dev        # http://localhost:8787
 검사는 서버를 띄운 뒤 다른 터미널에서 실행합니다. 보드 만들기는 1분에 10개로 제한되어 있어, 연달아 돌리면 실패할 수 있습니다.
 
 ```sh
-BASE=http://localhost:8787 npm test
+BASE=http://localhost:8787 npm test                  # Git Bash
+$env:BASE='http://localhost:8787'; npm test           # PowerShell
 ```
 
 배포:

@@ -1,0 +1,28 @@
+const {chromium}=require(process.env.PLAYWRIGHT??'playwright-core');const U='http://localhost:8799/',O=(process.argv[2]??'e2e/out');
+let pass=0,fail=0;const ok=(c,m,x)=>{c?pass++:(fail++,console.log('FAIL',m,x??''))};
+const slow=p=>{const c=p.click.bind(p);let last={s:'',t:0};p.click=async(s,o)=>{if(s==='[data-add=sleep]')await p.waitForTimeout(1050);else if(/^\[data-add/.test(s)&&s===last.s&&Date.now()-last.t<750)await p.waitForTimeout(750);await c(s,o);last={s,t:Date.now()};if(/^#meds \.main|^#medlist/.test(s))await p.waitForTimeout(700)};const pr=p.press.bind(p);p.press=async(s,k,o)=>{await pr(s,k,o);if(s==='#medname')await p.waitForTimeout(700)};return p};
+(async()=>{const b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{channel:'chrome'});const errs=[];
+const phone=async(o={})=>{const c=await b.newContext({viewport:{width:390,height:844},locale:'ko-KR',timezoneId:'Asia/Seoul',permissions:['clipboard-read','clipboard-write'],...o});const p=await c.newPage();p.setDefaultTimeout(6000);p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>m.type()==='error'&&!/ERR_INTERNET|404|Failed to load/.test(m.text())&&errs.push(m.text()));p.dlg=[];p.on('dialog',d=>{p.dlg.push(d.message());p.no?d.dismiss():d.accept()});return slow(p)};
+const T=(p,s)=>p.innerText(s),soon=async(f,m,ms=14000)=>{const t=Date.now();while(Date.now()-t<ms){if(await f().catch(()=>0))return ok(1,m);await new Promise(r=>setTimeout(r,150))}ok(0,m)};
+
+const ready=p=>p.waitForFunction(()=>!document.querySelector('[data-add=feed]').disabled);
+const make=async(n='엄마')=>{const p=await phone();await p.goto(U);await p.click('#make');await p.click(`#names button:has-text("${n}")`);await p.click('#kids [data-close]');await ready(p);return p};
+const join=async(url,n='아빠')=>{const p=await phone();await p.goto(url);await p.click(`#names button:has-text("${n}")`);await ready(p);return p};
+const poke=p=>p.evaluate(()=>dispatchEvent(new Event('online')));
+const med=async(p,n)=>{await p.click('[data-add=med]');await p.fill('#medname',n);await p.click('#meds .main')};
+const twins=async(p,a,b)=>{await p.click('#menu');await p.click('#setkids');await p.locator('#kidrows input').nth(0).fill(a);await p.click('#addkid');await p.locator('#kidrows input').nth(1).fill(b);await p.click('#kids .main')};
+const wipe=async p=>{p.no=false;await p.goto('about:blank');await p.goto(U);await p.waitForTimeout(500);if(await p.isVisible('#board')){await p.click('#menu');await p.click('#wipe');await soon(()=>p.isVisible('#make'),'지우기')}};
+const ls=(p,f)=>p.evaluate(f);const sec=async(m,f)=>{try{await f()}catch(e){ok(0,m+' 중단: '+e.message.slice(0,260))}};
+
+await sec('예전 사본',async()=>{const A=await make(),url=A.url();await twins(A,'서준','서안');await A.click('#kidbar button:has-text("서안")');await A.click('[data-add=poo]');await A.waitForTimeout(500);const B=await join(url);
+ await B.evaluate(()=>{const k=Object.keys(localStorage).find(k=>k.startsWith('gyodae:b:')),b=JSON.parse(localStorage[k]);delete b.v;b.events=b.events.filter(e=>e[1].k!=='kid').map(([i,e])=>{delete e.c;return[i,e]});localStorage[k]=JSON.stringify(b)});await B.reload();await soon(async()=>/서안/.test(await T(B,'#kidbar'))&&/서안/.test(await T(B,'#days')),'예전 화면이 망친 사본이 회복됨');
+ // 깨진 대기열은 지움으로 보내지 않는다
+ await B.evaluate(()=>{const s=location.hash.slice(1),b=JSON.parse(localStorage['gyodae:b:'+s]),id=b.events.find(e=>e[1].k==='diaper')[0];localStorage['gyodae:o:'+s+':'+id]='{"ev":{"k":"zzz"}}'});await B.reload();await ready(B);await B.waitForTimeout(800);ok(await B.locator('#days li').count()===1,'깨진 대기열이 기록을 지우지 않음');
+ // 30일 지난 사본 정리
+ await B.evaluate(()=>{const s=location.hash.slice(1),k='gyodae:b:'+s,b=JSON.parse(localStorage[k]);b.events.push(['Z'.repeat(22),{k:'feed',at:Date.now()-40*864e5,by:''}]);localStorage[k]=JSON.stringify(b)});await B.reload();await B.waitForTimeout(900);ok(!(await ls(B,()=>JSON.stringify(localStorage).includes('ZZZZ'))),'30일 지난 사본 정리');
+ // 하루 한도여도 받기는 한다
+ await B.route('**/api/events',r=>r.request().method()==='POST'?r.fulfill({status:429,contentType:'application/json',body:'{"error":"daily_limit"}'}):r.continue());await B.click('#kidbar button:has-text("서준")');await B.click('[data-add=pee]');await A.click('#kidbar button:has-text("서준")');await med(A,'비타민');await poke(B);await soon(async()=>/비타민/.test(await T(B,'#med .meta')),'못 보내도 상대방 약은 받음');ok(/1건을 아직 보내지 못해/.test(await T(B,'#warn')),'못 보낸 까닭 안내',await T(B,'#warn'));await B.unroute('**/api/events');await poke(B);await soon(async()=>!(await B.isVisible('#warn')),'나중에 보냄');
+ // 새 버전 알림
+ await B.route('**/api/events?*',async r=>{const x=await r.fetch(),j=await x.json();j.v=99;r.fulfill({response:x,json:j})});await poke(B);await soon(async()=>/새 버전/.test(await T(B,'#warn')),'새 버전 안내');await B.unroute('**/api/events?*');await wipe(A)});
+await sec('지우는 사이 다른 보드',async()=>{const A=await make(),u1=A.url();const X=await make(),u2=X.url();await X.click('[data-add=feed]');await X.waitForTimeout(400);await A.goto('about:blank');await A.goto(u2);await A.waitForTimeout(700);await A.goto('about:blank');await A.goto(u1);await A.waitForTimeout(700);await A.route('**/api/board',async r=>{await new Promise(x=>setTimeout(x,1500));r.continue().catch(()=>{})});await A.click('#menu');await A.click('#wipe');await A.evaluate(h=>{location.hash=h},u2.split('#')[1]);await A.waitForTimeout(2300);ok(await ls(A,()=>!!localStorage['gyodae:b:'+location.hash.slice(1)])&&A.url()===u2&&await A.isVisible('#board'),'지우는 사이 연 보드는 그대로');await wipe(X)});
+ok(!errs.length,'콘솔 오류',errs);console.log('pass',pass,'fail',fail);await b.close()})()

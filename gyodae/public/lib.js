@@ -35,12 +35,14 @@ export async function unseal(key, id, data) {
   } catch { return null; }
 }
 
-const text = (s, n) => typeof s === 'string' ? s.trim().replace(/\s+/g, ' ').slice(0, n) : '';
+// 눈에 안 보이는 글자는 같은 이름을 다르게 만들 수 있어 뺀다
+const text = (s, n) => typeof s === 'string' ? s.normalize('NFC').replace(/\s+/g, ' ').replace(/[\p{Cc}\p{Cf}]/gu, '').trim().slice(0, n).replace(/[\uD800-\uDBFF]$/, '').trim() : '';
 const time = n => Number.isFinite(n) && n > 0 && n < 1e14 ? Math.trunc(n) : null;
 export const cleanName = s => text(s, 10);
 export const isAmount = n => Number.isInteger(n) && n > 0 && n <= 500;
 const isKid = n => Number.isInteger(n) && n > 0 && n < 10;
 export const cleanMed = s => text(s, 20);
+export const medKey = s => s.replace(/\s/g, '').toLowerCase();   // 띄어쓰기와 대소문자만 다르면 같은 약으로 본다
 
 // 다른 휴대폰에서 온 기록도 그대로 믿지 않고 아는 모양만 남긴다
 export function clean(x) {

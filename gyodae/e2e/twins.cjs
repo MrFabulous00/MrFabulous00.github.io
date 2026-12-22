@@ -1,0 +1,47 @@
+const {chromium}=require(process.env.PLAYWRIGHT??'playwright-core');const U='http://localhost:8799/',O=(process.argv[2]??'e2e/out');
+let reqs=0;const T0=Date.now();let pass=0,fail=0;const ok=(c,m,x)=>{c?pass++:(fail++,console.log('FAIL',m,x??''))};
+const slow=p=>{const c=p.click.bind(p);let last={s:'',t:0};p.click=async(s,o)=>{if(s==='[data-add=sleep]')await p.waitForTimeout(1050);else if(/^\[data-add/.test(s)&&s===last.s&&Date.now()-last.t<750)await p.waitForTimeout(750);await c(s,o);last={s,t:Date.now()};if(/^#meds \.main|^#medlist/.test(s))await p.waitForTimeout(700)};const pr=p.press.bind(p);p.press=async(s,k,o)=>{await pr(s,k,o);if(s==='#medname')await p.waitForTimeout(700)};return p};
+(async()=>{const b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{channel:'chrome'});const errs=[];
+const phone=async(o={})=>{const c=await b.newContext({viewport:{width:390,height:844},locale:'ko-KR',timezoneId:'Asia/Seoul',permissions:['clipboard-read','clipboard-write'],...o});const p=await c.newPage();p.setDefaultTimeout(6000);p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>m.type()==='error'&&!/ERR_INTERNET|404|Failed to load/.test(m.text())&&errs.push(m.text()));p.dlg=[];p.on('response',x=>x.status()===429&&console.log('429',((Date.now()-T0)/1000).toFixed(1)+'s'));p.on('request',x=>/api/.test(x.url())&&reqs++);p.on('dialog',d=>{p.dlg.push(d.message());p.no?d.dismiss():d.accept()});return slow(p)};
+const T=(p,s)=>p.innerText(s),soon=async(f,m,ms=14000)=>{const t=Date.now();while(Date.now()-t<ms){if(await f().catch(()=>0))return ok(1,m);await new Promise(r=>setTimeout(r,150))}ok(0,m)};
+try{
+const A=await phone();await A.goto(U);await A.click('#make');await A.click('#names button:has-text("엄마")');const link=A.url();
+// 이름 한 명
+await A.fill('#kidrows input','지안');await A.press('#kidrows input','Enter');ok((await T(A,'#sleep .name')).replace(/\s+/g,' ')==='지안 잠'&&!(await A.isVisible('#kidbar')),'한 명이면 이름만',await T(A,'#sleep .name'));
+await A.click('[data-add=sleep]');ok((await T(A,'#sleep .name')).replace(/\s+/g,' ')==='지안 자는 중','이름과 상태');await A.click('[data-add=feed]');await A.click('#toast .pick button:text-is("분유")');await A.click('#toast .pick button:text-is("120")');await A.click('[data-add=med]');ok(!(await A.isVisible('#medwho')),'한 명이면 약 대상 안 물음');await A.fill('#medname','해열제');await A.click('#meds .main');
+const B=await phone();await B.goto(link);await B.click('#names button:has-text("아빠")');await soon(async()=>/지안/.test(await T(B,'#sleep .name')),'상대방 화면에도 이름');
+// 쌍둥이 추가
+await A.click('#menu');await A.click('#setkids');await A.click('#addkid');await A.locator('#kidrows input').nth(1).fill('지안');await A.click('#kids .main');ok(await A.isVisible('#kids'),'같은 이름 거절');await A.locator('#kidrows input').nth(1).fill('서안');await A.click('#kids .main');
+ok((await A.locator('#kidbar button').allInnerTexts()).join()==='지안,서안,둘 다'&&await A.getAttribute('#kidbar button:nth-child(3)','aria-pressed')==='true','아이 고르기');const L=(p,k,i)=>T(p,`[data-f=${k}-${i}]`).then(s=>s.replace(/\s+/g,' '));
+ok(/분유 120ml/.test(await L(A,'feed',1))&&/아직 없어요/.test(await L(A,'feed',2)),'지난 기록은 첫째 것',await L(A,'feed',2));await soon(()=>B.isVisible('#kidbar'),'상대방도 두 명');
+const V=(p,n)=>p.click(`#kidbar button:has-text("${n}")`),P=(p,t)=>p.click(`#toast .pick button:text-is("${t}")`),on=async p=>(await p.locator('#toast .pick button[aria-pressed=true]').allTextContents()).join(),title=p=>p.textContent('#toast>p');
+// 한 아이만
+await V(A,'서안');await A.click('[data-add=feed]');ok((await title(A))==='서안 수유를 기록했어요','누구인지 알림',await title(A));await P(A,'분유');await P(A,'90');ok(!(await A.isVisible('#ask'))&&/서안 다음부터 90ml/.test(await title(A)),'기본 양은 아이마다',await title(A));
+await soon(async()=>/90ml/.test(await L(B,'feed',2))&&/120ml/.test(await L(B,'feed',1)),'상대방에 아이별로');
+// 누구인지 바꾸기
+await A.click('[data-add=pee]');await P(A,'많게');await P(A,'지안');ok((await title(A))==='지안 소변을 기록했어요','아이 바꾸기',await title(A));await soon(async()=>/많게/.test(await L(B,'pee',1))&&/아직/.test(await L(B,'pee',2)),'바꾼 것 반영');await P(A,'둘 다');await soon(async()=>/많게/.test(await L(B,'pee',1))&&/많게/.test(await L(B,'pee',2)),'둘 다로 바꾸기');await P(A,'서안');await soon(async()=>/아직/.test(await L(B,'pee',1))&&/많게/.test(await L(B,'pee',2)),'다시 한 명으로');
+await P(A,'둘 다');await A.click('#undo');await soon(async()=>/아직/.test(await L(B,'pee',1))&&/아직/.test(await L(B,'pee',2)),'되돌리면 둘 다 취소');
+// 둘 다
+await B.click('[data-add=feed]');ok(/120ml/.test(await L(B,'feed',1))&&/90ml/.test(await L(B,'feed',2))&&(await title(B))==='둘 다 수유를 기록했어요','둘 다: 각자 기본 양',await title(B));await P(B,'서안');ok(/90ml/.test(await L(B,'feed',2))&&(await title(B))==='서안 수유 90ml를 기록했어요','한 명으로 줄이기',await title(B));await P(B,'지안');ok((await title(B))==='지안 수유 120ml를 기록했어요','아이를 바꾸면 그 아이 기본 양',await title(B));await P(B,'둘 다');await P(B,'100');ok((await T(B,'#ask-h')).includes('지안 120ml, 서안 90ml예요. 100ml로'),'둘 다 묻기',await T(B,'#ask-h'));await B.screenshot({path:O+'/twinask.png'});await B.click('#ask-no');ok(/100ml/.test(await L(B,'feed',1))&&/100ml/.test(await L(B,'feed',2)),'둘 다 100');
+// 잠: 지안은 이미 자는 중
+await B.click('[data-add=sleep]');ok((await title(B))==='서안 잠든 시각을 기록했어요','깨어 있는 아이만 재움',await title(B));ok((await T(B,'[data-add=sleep]')).trim()==='잠 끝','모두 자면 잠 끝');await soon(async()=>/자는 중/.test(await T(A,'#sleep .name')),'서안 화면 반영');
+await V(A,'지안');await A.click('[data-add=sleep]');await soon(async()=>/깨어/.test(await L(B,'sleep',1))&&/자는 중/.test(await L(B,'sleep',2)),'한 명만 깸');
+// 약
+await B.click('[data-add=med]');ok(/지안 .*전/.test(await T(B,'#medlist')),'약 목록에 아이',await T(B,'#medlist'));await B.click('#medlist button');ok(await B.isVisible('#meds')&&B.dlg.length===0&&await B.locator('#medwho.bad').count()===1,'안 고르면 기록 안 됨');await B.screenshot({path:O+'/twinmed.png'});await B.click('#medpick button:text-is("서안")');ok(!/지안/.test(await T(B,'#medlist')),'고른 아이 것만');await B.fill('#medname','해열제');await B.click('#meds .main');ok(B.dlg.length===0&&/해열제/.test(await L(B,'med',2)),'다른 아이면 중복 아님',B.dlg);
+B.no=true;await B.click('[data-add=med]');await B.click('#medpick button:text-is("둘 다")');await B.click('#medlist button');ok(B.dlg.length===1&&/지안 해열제: 엄마.*\n서안 해열제: 아빠/.test(B.dlg[0]),'둘 다면 아이마다 중복 확인',B.dlg);await B.click('#meds [data-close]');B.no=false;
+await V(A,'서안');await A.click('[data-add=med]');ok(await A.getAttribute('#medpick button:nth-child(2)','aria-pressed')==='true','보던 아이가 골라져 있음');await A.click('#meds [data-close]');
+// 목록과 고치기
+ok(!/지안/.test(await T(A,'#days')),'한 아이 화면은 그 아이 기록만');ok(/지안\s*수유/.test(await T(B,'#days'))&&/지안 수유 \d번/.test(await T(B,'#days')),'둘 다 화면은 이름 붙음');
+await A.click('#med');await A.click('#edit label:has-text("지안")');await A.click('#edit .main');ok(/아직/.test(await T(A,'#med .ago')),'고치기에서 아이 바꾸기');await soon(async()=>/아직/.test(await L(B,'med',2)),'고친 아이 반영');
+// 설정
+await A.click('#menu');ok(/지안 120ml, 서안 90ml/.test(await T(A,'#nowml')),'설정에 아이별 양',await T(A,'#nowml'));await A.click('#setml');ok((await A.inputValue('#defml'))==='90','보던 아이 값');await A.click('#defgrid button:text-is("110")');await A.click('#defwho button:text-is("지안")');ok((await A.inputValue('#defml'))==='120','다른 아이 값');await A.click('#defgrid button:text-is("140")');await A.click('#amount .main');await A.click('#menu');ok(/지안 140ml, 서안 110ml/.test(await T(A,'#nowml')),'둘 다 저장',await T(A,'#nowml'));await A.click('#settings [data-close]');
+// 새로고침, 링크 바꾸기
+await A.reload();await soon(async()=>/서안/.test(await T(A,'#sleep .name')),'보던 아이 유지');const n1=await A.locator('#days li').count();
+await A.click('#menu');await A.click('#rotate');await soon(async()=>A.url()!==link&&/바꿨어요/.test(await T(A,'#toast')),'새 링크');ok((await A.locator('#days li').count())===n1&&(await A.locator('#kidbar button').count())===3,'링크 바꿔도 아이 유지');await B.goto(A.url());await soon(async()=>/서안/.test(await T(B,'#cards')),'새 링크로 이어감');
+// 빼기와 되돌리기
+const all=await B.locator('#days li').count();A.dlg.length=0;await A.click('#menu');await A.click('#setkids');await A.locator('#kidrows button').nth(1).click();await A.click('#kids .main');ok(/서안 기록 \d+건/.test(A.dlg[0]),'빼기 전 확인',A.dlg);ok(!(await A.isVisible('#kidbar'))&&/지안/.test(await T(A,'#sleep .name')),'한 명 화면으로');await A.click('#undo');ok((await A.locator('#kidbar button').count())===3,'되돌리면 바로 둘');await soon(async()=>await B.isVisible('#kidbar')&&(await B.locator('#days li').count())===all,'빼기 되돌리기');
+// 오프라인에서 겹쳐 고쳐도 아이가 사라지지 않는다
+await B.context().setOffline(true);await B.click('#menu');await B.click('#setml');await B.click('#defgrid button:text-is("60")');await B.click('#amount .main');await A.click('#menu');await A.click('#setkids');await A.click('#addkid');await A.locator('#kidrows input').nth(2).fill('');await A.click('#kids .main');await A.waitForTimeout(800);await B.context().setOffline(false);await B.evaluate(()=>dispatchEvent(new Event('online')));await soon(async()=>(await B.locator('#kidbar button').allInnerTexts()).join()==='지안,서안,셋째,모두','세쌍둥이, 이름 없으면 셋째');await soon(async()=>{await A.click('#menu');const s=await T(A,'#nowml');await A.keyboard.press('Escape');return /60ml/.test(s)},'겹친 수정도 유지');
+ok(!/undefined|NaN/.test(await T(A,'body')+await T(B,'body')),'이상한 글자 없음');await A.click('#menu');await A.click('#wipe');await soon(()=>A.isVisible('#make'),'지우기');
+}catch(e){ok(0,'중단: '+e.message.slice(0,500))}
+ok(!errs.length,'콘솔 오류',errs);console.log('요청',reqs,((Date.now()-T0)/1000).toFixed(0)+'s');console.log('pass',pass,'fail',fail);await b.close()})()

@@ -1,0 +1,3 @@
+const {webkit}=require(process.env.PLAYWRIGHT??'playwright-core');
+(async()=>{const b=await webkit.launch(process.env.WEBKIT?{executablePath:process.env.WEBKIT}:{});const p=await(await b.newContext({viewport:{width:390,height:844},userAgent:'Mozilla/5.0 (iPhone) KAKAOTALK 25'})).newPage();p.on('pageerror',e=>console.log('ERR',e.message));
+await p.goto('http://localhost:8799/');await p.click('#openout');await p.waitForTimeout(1900);console.log('WebKit 안내',await p.isVisible('#outhelp'),'주소 유지',p.url());await p.click('#stay');await p.waitForTimeout(400);console.log('계속 쓰기',await p.isVisible('#make'));await b.close()})().catch(e=>console.log('FAIL',e.message.slice(0,300)))
