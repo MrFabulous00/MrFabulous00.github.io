@@ -38,19 +38,24 @@ export async function unseal(key, id, data) {
 const text = (s, n) => typeof s === 'string' ? s.trim().replace(/\s+/g, ' ').slice(0, n) : '';
 const time = n => Number.isFinite(n) && n > 0 && n < 1e14 ? Math.trunc(n) : null;
 export const cleanName = s => text(s, 10);
+export const isAmount = n => Number.isInteger(n) && n > 0 && n <= 500;
+const isKid = n => Number.isInteger(n) && n > 0 && n < 10;
 export const cleanMed = s => text(s, 20);
 
 // 다른 휴대폰에서 온 기록도 그대로 믿지 않고 아는 모양만 남긴다
 export function clean(x) {
   const at = time(x?.at);
-  if (!at || !['feed', 'diaper', 'med', 'sleep'].includes(x.k)) return null;
+  if (!at || !['feed', 'diaper', 'med', 'sleep', 'kid'].includes(x.k)) return null;
+  // 아이 정보: 번호, 이름, 기본 수유량
+  if (x.k === 'kid') return isKid(x.i) ? { k: 'kid', at, i: x.i, ...cleanName(x.name) && { name: cleanName(x.name) }, ...isAmount(x.ml) && { ml: x.ml } } : null;
   const ev = { k: x.k, at, by: cleanName(x.by) };
+  if (isKid(x.c) && x.c > 1) ev.c = x.c;     // 누구의 기록인지. 없으면 첫 번째 아이
   if (x.k === 'feed') {
     if (['breast', 'formula', 'pumped'].includes(x.v)) ev.v = x.v;
     if (ev.v === 'breast' && ['L', 'R', 'LR'].includes(x.side)) ev.side = x.side;
-    if (ev.v !== 'breast' && Number.isInteger(x.ml) && x.ml > 0 && x.ml <= 500) ev.ml = x.ml;
+    if (ev.v !== 'breast' && isAmount(x.ml)) ev.ml = x.ml;
   }
-  if (x.k === 'diaper') { if (!['pee', 'poo'].includes(x.v)) return null; ev.v = x.v; }
+  if (x.k === 'diaper') { if (!['pee', 'poo'].includes(x.v)) return null; ev.v = x.v; if (['less', 'more'].includes(x.amt)) ev.amt = x.amt; }
   if (x.k === 'med') { ev.name = cleanMed(x.name); if (!ev.name) return null; }
   if (x.k === 'sleep') { const end = time(x.end); if (end && end >= at) ev.end = end; }
   return ev;
@@ -77,7 +82,7 @@ export const when = (t, now) => (dayStart(t) === dayStart(now) ? '' : dayText(t,
 
 export function detail(ev) {
   if (ev.k === 'feed') return [{ breast: '모유', formula: '분유', pumped: '유축' }[ev.v], { L: '왼쪽', R: '오른쪽', LR: '양쪽' }[ev.side], ev.ml && ev.ml + 'ml'].filter(Boolean).join(' ');
-  if (ev.k === 'diaper') return ev.v === 'pee' ? '소변' : '대변';
+  if (ev.k === 'diaper') return { less: '적게', more: '많게' }[ev.amt] ?? '';
   if (ev.k === 'med') return ev.name;
   return ev.end ? span(ev.end - ev.at) + ' 잤어요' : '자는 중';
 }

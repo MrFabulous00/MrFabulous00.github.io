@@ -17,6 +17,12 @@ test('아는 모양의 기록만 남긴다', () => {
   assert.deepEqual(clean({ k: 'feed', at: 5, by: 3, v: 'formula', side: 'L', ml: 120 }), { k: 'feed', at: 5, by: '', v: 'formula', ml: 120 });
   assert.deepEqual(clean({ k: 'sleep', at: 5, by: '', end: 4 }), { k: 'sleep', at: 5, by: '' });
   assert.equal(detail({ k: 'feed', v: 'formula', ml: 120 }), '분유 120ml');
+  assert.deepEqual(clean({ k: 'diaper', at: 5, by: '', v: 'pee', amt: 'less' }), { k: 'diaper', at: 5, by: '', v: 'pee', amt: 'less' });
+  assert.deepEqual(clean({ k: 'diaper', at: 5, by: '', v: 'poo', amt: 'x' }), { k: 'diaper', at: 5, by: '', v: 'poo' });
+  assert.deepEqual(['less', 'more', undefined].map(amt => detail({ k: 'diaper', v: 'poo', amt })), ['적게', '많게', '']);
+  assert.deepEqual(clean({ k: 'kid', at: 5, i: 2, name: ' 서안 ', ml: 120, x: 1 }), { k: 'kid', at: 5, i: 2, name: '서안', ml: 120 });
+  assert.deepEqual(clean({ k: 'kid', at: 5, i: 1, name: '', ml: 501 }), { k: 'kid', at: 5, i: 1 }); assert.equal(clean({ k: 'kid', at: 5, i: 0 }), null);
+  assert.equal(clean({ k: 'sleep', at: 5, c: 2 }).c, 2); assert.equal('c' in clean({ k: 'sleep', at: 5, c: 1 }), false); assert.equal('c' in clean({ k: 'sleep', at: 5, c: '2' }), false);
 });
 test('암호화', async () => {
   const a = await openKeys(randomId()), b = await openKeys(randomId()), id = randomId(), ev = { k: 'med', at: 5, by: '엄마', name: '비타민D' };
