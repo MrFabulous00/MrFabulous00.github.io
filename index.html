@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>육아 행정 마감 달력</title>
+<title>제때육아 - 육아 행정 마감 달력</title>
 <meta name="claude:search" content="아기 생일을 넣으면 출생신고, 부모급여, 아동수당, 첫만남이용권, 산후도우미, 배우자 휴가, 영유아 건강검진의 신청 마감일을 계산해 주는 한국어 페이지. 노란 키재기 자 위에 마감일이 표시되고, 할 일을 체크하거나 캘린더 파일로 저장할 수 있다. 출산 후 할 일 체크리스트, 육아 D-day 계산기.">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#17140d);--ink:light-dark(#201a10,#f6efdf);--soft:light-dark(#645b4b,#b9ae97);--line:light-dark(#e4dccb,#3a3426);--red:light-dark(#c9281c,#ff8674);--sun:#ffd02e;--sunink:#201a10}
@@ -13,7 +13,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Apple SD Got
 .band{padding:clamp(24px,4vw,48px) max(5vw,16px)}
 .band>*{max-width:1080px;margin-inline:auto}
 header{background:var(--sun);color:var(--sunink)}
-h1{font-size:20px;font-weight:800;margin:0 auto 20px}
+h1{font-size:24px;font-weight:800;margin:0 auto 20px}h1 small{display:block;font-size:15px;font-weight:500}
 h2{font-size:24px;font-weight:800;line-height:1.2;margin:0 auto 4px}
 h2 small{font-size:16px;font-weight:600;color:var(--soft);margin-left:6px}
 p{margin:0}
@@ -61,7 +61,7 @@ header button,footer button{background:var(--sunink);color:#fff}button:disabled{
 </head>
 <body>
 <header class="band">
-  <h1>육아 행정 마감 달력</h1>
+  <h1>제때육아<small>육아 행정 마감 달력</small></h1>
   <form id="form">
     <label class="f" for="birth">생일 (출산 전이면 예정일)<input type="date" id="birth" required></label>
     <label class="f" for="due">출산예정일 (선택)<input type="date" id="due"></label>
@@ -256,7 +256,7 @@ function ics(){
   // UID는 생일이 아니라 아이별 번호로 고정해, 다시 가져오면 같은 일정으로 인식되게 한다
   const ev=(id,n,t,x,al)=>['BEGIN:VEVENT','UID:'+id+'-'+st.uid+'@baby-deadline','DTSTAMP:'+stamp,'LAST-MODIFIED:'+stamp,'SEQUENCE:'+seq,'DTSTART;VALUE=DATE:'+z(n),'DTEND;VALUE=DATE:'+z(n+1),'SUMMARY:'+esc(t),'DESCRIPTION:'+esc(x.what+' '+x.how+' '+x.src[0][1]),'TRANSP:TRANSPARENT',...al.flatMap(a=>['BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+esc(t),'TRIGGER:'+a,'END:VALARM']),'END:VEVENT'];
   const L=list.filter(exportable).flatMap(x=>[...(x.s>today&&x.s!==b?ev(x.id+'-s',x.s,x.t+' 시작',x,['PT9H']):[]),...ev(x.id+'-e',x.e,x.t+' 마감',x,['-P6DT15H','-PT15H'])]);
-  return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//baby-deadline//KO','CALSCALE:GREGORIAN','X-WR-CALNAME:육아 행정 마감',...L,'END:VCALENDAR'].map(fold).join('\r\n')+'\r\n';
+  return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//baby-deadline//KO','CALSCALE:GREGORIAN','X-WR-CALNAME:제때육아',...L,'END:VCALENDAR'].map(fold).join('\r\n')+'\r\n';
 }
 const syncForm=()=>{$('birth').value=st.birth;$('due').value=st.due;$('order').value=st.order};
 function setBirth(v){
@@ -302,7 +302,7 @@ let dl=null;
 if(window.claude?.use){$('cal').hidden=true;Promise.resolve().then(()=>window.claude.use('downloads')).then(d=>{if(d){dl=d;$('cal').hidden=false}}).catch(()=>{})}
 $('ics').addEventListener('click',async()=>{
   draw();if($('ics').disabled)return;
-  const data=ics(),filename='baby-deadlines.ics',say=t=>$('icsmsg').textContent=t;
+  const data=ics(),filename='jettae.ics',say=t=>$('icsmsg').textContent=t;
   try{
     if(dl)await dl.save({filename,data});
     else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/calendar'}));a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1e4)}
