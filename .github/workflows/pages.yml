@@ -1,0 +1,31 @@
+name: Deploy jettae to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths: ['jettae/**', '.github/workflows/pages.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: https://mrfabulous00.github.io/jettae/
+    steps:
+      - uses: actions/checkout@v7
+      # jettae만 내보낸다. 폴더 이름이 그대로 주소(/jettae/)가 된다
+      - run: mkdir _site && cp -r jettae _site/
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+      - uses: actions/deploy-pages@v5

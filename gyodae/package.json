@@ -1,0 +1,12 @@
+{
+  "name": "gyodae",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler d1 migrations apply gyodae --local && wrangler dev",
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "wrangler": "^4.176.2"
+  }
+}

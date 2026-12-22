@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>부부 교대 보드</title>
+<meta name="description" content="마지막 수유, 기저귀, 약, 잠이 언제였는지 둘이 함께 보는 보드">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#eef4ef" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#0e1613" media="(prefers-color-scheme:dark)">
+<meta name="format-detection" content="telephone=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="교대 보드">
+<link rel="icon" href="/icon.png"><link rel="apple-touch-icon" href="/icon.png">
+<link rel="stylesheet" href="/style.css">
+<script type="module" src="/app.js"></script>
+</head>
+<body>
+<noscript><p class="plain">이 보드는 자바스크립트를 켜야 쓸 수 있어요.</p></noscript>
+
+<main id="start" class="plain" hidden>
+  <h1>부부 교대 보드</h1>
+  <p class="lead" id="startmsg">마지막 수유, 기저귀, 약, 잠이 언제였는지 두 휴대폰에서 함께 봐요.</p>
+  <button type="button" class="main" id="make">보드 만들기</button>
+  <p>가입은 없어요. 만든 뒤 나오는 링크를 상대방에게 보내면 됩니다. 이미 링크를 받았다면 그 링크로 여세요.</p>
+</main>
+
+<div id="board" hidden>
+  <header><h1>부부 교대 보드</h1><p id="state" role="status"></p><button type="button" id="menu">설정</button></header>
+  <p id="warn" role="alert" hidden></p>
+  <div id="invite" hidden><p>아직 혼자 쓰고 있어요. 링크를 보내면 상대방도 바로 볼 수 있어요.</p><button type="button" class="share">링크 보내기</button><button type="button" class="ghost" id="later">나중에</button></div>
+  <main>
+    <div id="rows">
+      <section class="row" id="feed"><h2>수유</h2><p class="ago"></p><p class="meta"></p><div class="act"><button type="button" data-add="feed">먹였어요</button></div><div class="lane" aria-hidden="true"></div></section>
+      <section class="row" id="diaper"><h2>기저귀</h2><p class="ago"></p><p class="meta"></p><div class="act two"><button type="button" data-add="pee">소변</button><button type="button" data-add="poo">대변</button></div><div class="lane" aria-hidden="true"></div></section>
+      <section class="row" id="sleep"><h2>잠</h2><p class="ago"></p><p class="meta"></p><div class="act"><button type="button" data-add="sleep">잠들었어요</button></div><div class="lane" aria-hidden="true"></div></section>
+      <section class="row" id="med"><h2>약</h2><p class="ago"></p><p class="meta"></p><div class="act"><button type="button" data-add="med">먹였어요</button></div><div class="lane" aria-hidden="true"></div></section>
+      <div id="axis" aria-hidden="true"></div>
+    </div>
+    <section id="log"><h2>지난 기록</h2><div id="days"></div><button type="button" class="ghost" id="more" hidden>이전 기록 더 보기</button></section>
+  </main>
+</div>
+
+<div id="toast" role="status"><span></span><button type="button" id="undo">되돌리기</button><button type="button" id="detail">자세히</button></div>
+
+<dialog id="edit" aria-labelledby="edit-h"><form>
+  <h2 id="edit-h"></h2>
+  <div id="fields"></div>
+  <div class="foot"><button class="main">저장</button><button type="button" class="ghost" data-close>닫기</button><button type="button" class="ghost danger" id="del">기록 지우기</button></div>
+</form></dialog>
+
+<dialog id="meds" aria-labelledby="meds-h"><form>
+  <h2 id="meds-h">어떤 약인가요?</h2>
+  <p id="medstate" role="status"></p>
+  <div id="medlist"></div>
+  <label class="field">약 이름<input id="medname" maxlength="20" autocomplete="off" enterkeyhint="done"></label>
+  <div class="foot"><button class="main">먹였어요</button><button type="button" class="ghost" data-close>닫기</button></div>
+  <p class="note">용량과 먹이는 간격은 알려드리지 않아요. 약 설명서나 의사, 약사의 안내를 따르세요.</p>
+</form></dialog>
+
+<dialog id="who" aria-labelledby="who-h"><form>
+  <h2 id="who-h">이 휴대폰은 누가 쓰나요?</h2>
+  <p>기록 옆에 이름이 붙어서 누가 했는지 알 수 있어요.</p>
+  <div class="chips" id="names"><button type="button">엄마</button><button type="button">아빠</button></div>
+  <label class="field">이름<input id="me" maxlength="10" autocomplete="off" enterkeyhint="done"></label>
+  <div class="foot"><button class="main">확인</button></div>
+</form></dialog>
+
+<dialog id="settings" aria-labelledby="set-h"><form>
+  <h2 id="set-h">설정</h2>
+  <button type="button" class="line share"><b>링크 보내기</b><span>이 링크가 있으면 누구나 기록을 보고 고칠 수 있어요.</span></button>
+  <button type="button" class="line" id="rename"><b>이름 바꾸기</b><span id="myname"></span></button>
+  <button type="button" class="line" id="rotate"><b>링크 새로 만들기</b><span>링크가 다른 사람에게 알려졌을 때 쓰세요. 기록은 옮기고 이전 링크는 끊어요.</span></button>
+  <button type="button" class="line danger" id="wipe"><b>보드 지우기</b><span>두 휴대폰의 기록이 모두 사라지고 되돌릴 수 없어요.</span></button>
+  <p class="note">기록은 이 휴대폰에서 암호화한 뒤 저장해서 서버에서는 내용을 볼 수 없어요. 30일이 지난 기록과 90일 동안 열지 않은 보드는 자동으로 지워져요. 링크를 잃어버리면 기록을 되찾을 수 없으니, 브라우저 메뉴에서 홈 화면에 추가해 두세요.</p>
+  <div class="foot"><button type="button" class="ghost" data-close>닫기</button></div>
+</form></dialog>
+</body>
+</html>
