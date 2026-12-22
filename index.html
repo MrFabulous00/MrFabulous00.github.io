@@ -2,11 +2,22 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#d3e6d6" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#1d2f29" media="(prefers-color-scheme:dark)">
+<meta name="description" content="아기 생일만 넣으면 출생신고, 부모급여, 건강검진 마감일을 계산해 드려요.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="제때육아">
+<meta property="og:description" content="아기 생일만 넣으면 출생신고, 부모급여, 건강검진 마감일을 계산해 드려요.">
+<meta property="og:url" content="https://mrfabulous00.github.io/jettae/">
+<meta property="og:image" content="https://mrfabulous00.github.io/jettae/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
 <title>제때육아 - 육아 행정 마감 달력</title>
-<meta name="claude:search" content="아기 생일을 넣으면 출생신고, 부모급여, 아동수당, 첫만남이용권, 산후도우미, 배우자 휴가, 영유아 건강검진의 신청 마감일을 계산해 주는 한국어 페이지. 노란 키재기 자 위에 마감일이 표시되고, 할 일을 체크하거나 캘린더 파일로 저장할 수 있다. 출산 후 할 일 체크리스트, 육아 D-day 계산기.">
+<meta name="claude:search" content="아기 생일을 넣으면 출생신고, 부모급여, 아동수당, 첫만남이용권, 산후도우미, 배우자 휴가, 영유아 건강검진의 신청 마감일을 계산해 주는 한국어 페이지. 키재기 자 위에 마감일이 표시되고, 할 일을 체크하거나 캘린더 파일로 저장할 수 있다. 출산 후 할 일 체크리스트, 육아 D-day 계산기.">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#17140d);--ink:light-dark(#201a10,#f6efdf);--soft:light-dark(#645b4b,#b9ae97);--line:light-dark(#e4dccb,#3a3426);--red:light-dark(#c9281c,#ff8674);--sun:#ffd02e;--sunink:#201a10}
+:root{color-scheme:light dark;--sun:light-dark(#d3e6d6,#1d2f29);--sunink:light-dark(#16302a,#dcefe2);--track:light-dark(#f8fcf8,#34493f);--trackink:light-dark(#16302a,#dcefe2);--mark:light-dark(#c8432f,#f08a76);--bg:light-dark(#ffffff,#121a17);--ink:light-dark(#16302a,#dcefe2);--line:light-dark(#dbe6de,#2b3933);--soft:light-dark(#4c625a,#a4b9b0);--red:light-dark(#c9281c,#ff8674)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
@@ -24,12 +35,12 @@ input[type=date],select{font-family:inherit;font-size:16px;font-weight:600;heigh
 #hero{margin-top:22px}
 #hero b{display:block;font-size:clamp(32px,7vw,52px);line-height:1.1;font-weight:800;margin-block:2px 8px}
 #ruler{position:relative;height:160px;margin-top:26px}
-#track{position:absolute;inset:32px 0 auto;height:34px;border:2px solid var(--sunink);border-radius:4px;overflow:hidden;background:#fff}
-#fill{height:100%;background:var(--sunink)}
+#track{position:absolute;inset:32px 0 auto;height:34px;border:2px solid var(--sunink);border-radius:4px;overflow:hidden;background:var(--track)}
+#fill{height:100%;background:var(--trackink)}
 #ticks{position:absolute;inset:auto 0 0;height:12px;background:repeating-linear-gradient(90deg,#8a7b55 0 1px,transparent 1px var(--gap))}
 #now{position:absolute;top:0;font-size:14px;font-weight:800;white-space:nowrap}
 .flag{position:absolute;top:66px;width:20%;transform:translateX(-50%);text-align:center;font-size:13px;line-height:1.35}
-.flag::before{content:"";display:block;width:3px;height:14px;margin:0 auto 4px;background:#c9281c}
+.flag::before{content:"";display:block;width:3px;height:14px;margin:0 auto 4px;background:var(--mark)}
 .flag strong,.flag span{display:block;white-space:nowrap}
 ul{list-style:none;padding:0;margin:12px auto 0}
 li{border-top:1px solid var(--line);display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:0 8px;padding:12px 0}
@@ -54,43 +65,94 @@ button{font-family:inherit;font-size:16px;font-weight:800;line-height:1.2;min-he
 .empty{padding:16px 0;color:var(--soft)}
 footer{background:var(--sun);color:var(--sunink);font-size:15px}
 footer p+p{margin-top:8px}
-header button,footer button{background:var(--sunink);color:#fff}button:disabled{opacity:.45;cursor:default}.act{display:flex;gap:8px;flex-wrap:wrap}.act button{margin-top:8px;min-height:44px}#notice p{margin-top:8px;padding-right:max(0px,100% - 70ch)}#hero span{white-space:nowrap}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+header button,footer button{background:var(--sunink);color:var(--sun)}button:disabled{opacity:.45;cursor:default}.act{display:flex;gap:8px;flex-wrap:wrap}.act button{margin-top:8px;min-height:44px}#notice p{margin-top:8px;padding-right:max(0px,100% - 70ch)}#hero span{white-space:nowrap}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 [hidden]{display:none!important}
-@media(max-width:480px){.dd{font-size:17px}label.f{flex:1 1 140px}input[type=date],select{width:100%}}
+html{-webkit-text-size-adjust:100%}button,summary,label,input,select{touch-action:manipulation}
+.band{padding-inline:max(5vw,16px,env(safe-area-inset-left),env(safe-area-inset-right))}
+header.band{padding-block:calc(14px + env(safe-area-inset-top)) 20px}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}.bar h1{margin:0;font-size:20px;line-height:1.3}.bar h1 small{font-size:14px}
+#edit{background:none;color:inherit;font-size:15px;font-weight:600;padding:0;min-height:44px;text-align:right}#edit u{text-underline-offset:4px;font-weight:800}
+#fold{margin-top:4px}#msg{min-height:0;margin-top:6px}#msg:empty{display:none}.act{margin:0 auto}
+#hero b{text-wrap:balance}
+header .cal{margin-top:14px;gap:8px 14px}header .cal p{color:inherit;font-size:14px;line-height:1.4;flex:1 1 150px}
+main.band{padding-block:22px 40px}.side,.side>section+section{margin-top:40px}#notice{margin-top:28px;border-block:1px solid var(--line)}#notice summary{padding-top:14px}#notice summary{width:auto;display:grid;grid-template-columns:minmax(0,1fr) 12px;gap:2px 10px;padding-bottom:12px;text-decoration:none;font-weight:400;list-style:none}#notice h2{font-size:19px;margin:0}#notice summary span{grid-column:1}#notice summary::after{grid-area:1/2/3/3}#notice details>p{margin:0 0 10px}
+.grp{font-size:15px;font-weight:700;color:var(--soft);margin:18px 0 0}.grp+ul{margin-top:6px}
+li{grid-template-columns:44px minmax(0,1fr);gap:0 4px;padding:0}li>label{grid-row:1;height:auto;min-height:60px;margin-left:-10px}
+li>details{grid-column:2}li>details>summary{width:auto;display:grid;grid-template-columns:minmax(0,1fr) auto 12px;gap:0 10px;padding:9px 0;min-height:60px;text-decoration:none;font-weight:400;list-style:none}
+summary::-webkit-details-marker{display:none}
+li>details>summary::after,#notice summary::after{content:"";width:8px;height:8px;border:solid var(--soft);border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg);justify-self:center}li>details[open]>summary::after,#notice details[open]>summary::after{transform:translateY(2px) rotate(225deg)}
+h3,h4{font-size:17px;font-weight:800;line-height:1.35;margin:0;text-wrap:pretty}.done h4{text-decoration:line-through;color:var(--soft)}
+.when{display:block;font-size:14px;line-height:1.45}.dd{font-size:17px;font-variant-numeric:tabular-nums}
+li dl{padding-bottom:8px}.fold{border-top:1px solid var(--line)}.fold>summary{font-size:16px;min-height:52px;width:auto}.fold ul{margin-top:0}
+#next .dd,#later .dd,#past .dd{font-size:15px;font-weight:700;color:var(--soft)}.free li{padding:12px 0}
+@media(min-width:720px){
+ .cols{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:0 48px;align-items:start}.side{margin-top:0}
+ #fold{margin:0}
+}
+@media(min-width:720px) and (max-width:1023px){.cols{grid-template-columns:1fr 1fr;gap:0 36px}}
+@media(min-width:1024px){.bar h1{font-size:24px}header.band{padding-block:28px 32px}.cols{gap:0 72px}h4{font-size:18px}.when{font-size:15px}.dd{font-size:19px}}
+header.band{padding-bottom:0}
+#hero b{font-size:clamp(28px,7.6vw,34px);line-height:1.15;margin:0}
+#hero .big{display:block;font-size:clamp(84px,27vw,128px);font-weight:900;line-height:.98;letter-spacing:-.055em;margin:0 0 4px -.04em;font-variant-numeric:tabular-nums}
+#hero .tx4{font-size:clamp(56px,18vw,92px);line-height:1.15;letter-spacing:-.07em}
+header.band>#ruler{max-width:none;height:166px;margin:4px calc(-1*max(5vw,16px,env(safe-area-inset-left),env(safe-area-inset-right))) 0}
+#track{inset:auto 0 0;height:50px;border:0;border-top:3px solid var(--sunink);border-radius:0;overflow:hidden}
+#fill{transition:width .8s cubic-bezier(.2,.8,.2,1);animation:grow .9s cubic-bezier(.2,.8,.2,1)}
+#ticks{inset:0 0 auto;height:11px;background:repeating-linear-gradient(90deg,color-mix(in srgb,var(--trackink) 45%,var(--track)) 0 2px,transparent 2px var(--gap))}
+#now,#marks span{position:absolute;top:18px;font-size:15px;line-height:22px;white-space:nowrap}
+#now{font-weight:800;padding:0 10px;color:var(--trackink)}#now.in,#marks .in{color:var(--track)}
+#marks span{transform:translateX(-50%);font-weight:600;color:var(--trackink);opacity:.72;font-size:14px}#marks .in{opacity:1}
+#ruler{--half:30px}#baby{position:absolute;bottom:47px;width:58px;height:58px;transform:translateX(-50%);transition:left .8s cubic-bezier(.2,.8,.2,1);animation:walk .9s cubic-bezier(.2,.8,.2,1);z-index:1}#baby svg{display:block;width:100%;height:100%}
+.flag{top:auto;bottom:50px;width:20%;padding-bottom:44px}.flag::before{position:absolute;bottom:0;left:50%;height:40px;margin:0 0 0 -1.5px}
+.flag strong{font-size:14px}
+@keyframes grow{from{width:0}}@keyframes walk{from{left:var(--half)}}
+li{position:relative}li>label{align-self:start;height:60px}#hero{margin-top:4px}.flag.hi{padding-bottom:60px}.flag.hi::before{height:56px}.stamp{position:absolute;right:26px;top:50%;width:60px;height:60px;margin-top:-30px;display:grid;place-items:center;border:4px solid #c9281c;border-radius:50%;color:#c9281c;background:var(--bg);font:900 19px/1 "Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;letter-spacing:-.04em;transform:rotate(-14deg);animation:stamp .28s cubic-bezier(.3,1.5,.6,1);z-index:2;pointer-events:none}
+@keyframes stamp{from{transform:rotate(-2deg) scale(2.1);opacity:0}}
+#past .done .dd{color:var(--red);border:2px solid;border-radius:99px;padding:1px 9px;font-size:14px;transform:rotate(-6deg);align-self:center}
+@media(min-width:720px){#hero b{font-size:34px}header .cal p{flex:0 1 330px}header.band>#ruler{height:180px;margin-top:4px}
+ .top>div{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:end;gap:0 48px}#hero .big{font-size:128px}#hero .tx4{font-size:92px}header .cal{margin:0 0 8px;flex-direction:column;align-items:flex-end;text-align:right}header .cal p{flex:none;max-width:310px}}
+@media(min-width:1024px){#hero b{font-size:40px}#hero .big{font-size:148px}#hero .tx4{font-size:108px}.flag.hi{padding-bottom:74px}.flag.hi::before{height:70px}#ruler{--half:38px}#baby{width:72px;height:72px}.flag{padding-bottom:58px}.flag::before{height:54px}header.band>#ruler{height:196px}.flag,.flag strong{font-size:15px}}
+@media(max-height:480px){#hero b{font-size:26px}#hero .big{font-size:76px}#hero .tx4{font-size:56px}header .cal p{display:none}}
+@media(prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition:none!important}}
+@media(hover:hover){button:hover:enabled{opacity:.86}li>details>summary:hover :is(h3,h4){text-decoration:underline;text-underline-offset:4px}}
+@media(max-width:480px){label.f{flex:1 1 140px}input[type=date],select{width:100%}}
 </style>
 </head>
 <body>
 <header class="band">
-  <h1>제때육아<small>육아 행정 마감 달력</small></h1>
+  <div class="bar"><h1>제때육아<small>육아 행정 마감 달력</small></h1><button type="button" id="edit" hidden></button></div>
   <form id="form">
     <label class="f" for="birth">생일 (출산 전이면 예정일)<input type="date" id="birth" required></label>
     <label class="f" for="due">출산예정일 (선택)<input type="date" id="due"></label>
     <label class="f" for="order">출생 순서<select id="order"><option value="1">첫째</option><option value="2">둘째 이상</option></select></label>
+    <button id="fold" hidden>입력 완료</button>
   </form>
   <p id="msg" role="status"></p>
   <p class="act"><button type="button" id="ok" hidden>이 날짜에 태어났어요</button><button type="button" id="reset" hidden>완료 체크 지우기</button></p>
-  <div id="hero" aria-live="polite"></div>
-  <div id="ruler"><div id="now"></div><div id="track"><div id="fill"></div><div id="ticks"></div></div><div id="flags"></div></div>
+  <div class="top"><div><div id="hero" aria-live="polite"></div>
+  <div class="cal" id="cal"><button type="button" id="ics">캘린더에 넣기</button><p id="icsmsg">받은 파일을 열면 일정이 들어가요. 알림은 앱에 따라 빠질 수 있어요.</p></div></div>
+  </div>
+  <div id="ruler"><div id="flags"></div><div id="baby" aria-hidden="true"></div><div id="track"><div id="fill"></div><div id="ticks"></div><div id="marks" aria-hidden="true"></div><div id="now"></div></div></div>
 </header>
-<main id="result">
-  <section class="band" id="notice" hidden></section>
+<main id="result" class="band">
   <p id="say" role="status" class="sr"></p>
-  <section class="band">
+  <div class="cols"><section>
     <h2 id="h-open" tabindex="-1">지금 챙길 일<small id="n-open"></small></h2>
-    <ul id="open"></ul>
-    <div class="cal" id="cal"><button type="button" id="ics">캘린더 파일 받기</button><p id="icsmsg">남은 일정의 시작일과 마감일을 캘린더에 넣습니다. 마감 7일 전과 하루 전 알림이 들어 있고, 앱에 따라 알림은 빠질 수 있어요.</p></div>
+    <div id="open"></div>
+    <div id="notice" hidden></div>
   </section>
-  <section class="band" style="padding-top:0">
+  <div class="side"><section>
     <h2>다가오는 일<small id="n-next"></small></h2>
     <ul id="next"></ul>
+    <details class="fold" id="laterbox"><summary id="latersum"></summary><ul id="later"></ul></details>
   </section>
-  <section class="band" style="padding-top:0">
+  <section>
     <h2>해당되면 따로 챙길 마감</h2>
     <ul class="free" id="free"></ul>
   </section>
-  <section class="band" style="padding-top:0">
+  <section>
     <details class="fold" id="pastbox"><summary>끝냈거나 지난 일 <span id="n-past" style="margin-left:6px"></span></summary><ul id="past"></ul></details>
-  </section>
+  </section></div></div>
 </main>
 <footer class="band">
   <p><strong>2026년 12월 22일에 확인한 내용입니다.</strong> 제도는 바뀔 수 있으니 신청 전에 각 항목의 출처를 확인하세요. 복지 상담 129, 고용 상담 1350, 건강보험 1577-1000.</p>
@@ -173,10 +235,10 @@ function items(b,due,second){
 function notice(b,second){
   if(b<Y27)return '';
   const a=([n,u])=>`<a href="${u}" target="_blank" rel="noopener">${n}</a>`;
-  return `<h2>2027년생은 급여가 바뀝니다</h2><p>아동수당, 부모급여, 첫만남이용권이 아동기본수당(월 20만 원, 우대지역 30만 원)과 아이맞이지원금(${second?'둘째 1,200만 원, 셋째 이상 1,500만 원':'첫째 1,000만 원'}, 우대지역은 500만 원 추가)으로 합쳐질 예정입니다. ${b<JUL27?'1~6월에 태어난 아기는 기존 급여를 먼저 받고, 7월 이후 차액을 받습니다. ':''}예산은 확정됐지만, 2026년 12월 21일 보도 기준으로 근거 법안의 국회 본회의 의결이 남아 있어 달라질 수 있습니다.</p>${b>=AUTO?'<p>1월 21일 이후 태어난 아기는 따로 신청하지 않아도 태어난 달부터 지급하도록 법이 바뀌었습니다. 출생신고할 때 받을 계좌를 어떻게 등록하는지 주민센터에 물어보세요.</p>':'<p>1월 20일까지 태어난 아기는 지금처럼 60일 안에 직접 신청해야 합니다.</p>'}<p>출처: ${a(NEWS27)}, ${a(LAW27)}</p>`;
+  return `<details data-d="notice" ${opened.has('notice')?'open':''}><summary><h2>2027년생은 급여가 바뀝니다</h2><span>${b>=AUTO?'아동수당과 부모급여를 따로 신청하지 않아도 되도록 법이 바뀌었어요.':'1월 20일까지 태어난 아기는 지금처럼 60일 안에 직접 신청해야 해요.'}</span></summary><p>아동수당, 부모급여, 첫만남이용권이 아동기본수당(월 20만 원, 우대지역 30만 원)과 아이맞이지원금(${second?'둘째 1,200만 원, 셋째 이상 1,500만 원':'첫째 1,000만 원'}, 우대지역은 500만 원 추가)으로 합쳐질 예정입니다. ${b<JUL27?'1~6월에 태어난 아기는 기존 급여를 먼저 받고, 7월 이후 차액을 받습니다. ':''}예산은 확정됐지만, 2026년 12월 21일 보도 기준으로 근거 법안의 국회 본회의 의결이 남아 있어 달라질 수 있습니다.</p>${b>=AUTO?'<p>1월 21일 이후 태어난 아기는 따로 신청하지 않아도 태어난 달부터 지급하도록 법이 바뀌었습니다. 출생신고할 때 받을 계좌를 어떻게 등록하는지 주민센터에 물어보세요.</p>':'<p>1월 20일까지 태어난 아기는 지금처럼 60일 안에 직접 신청해야 합니다.</p>'}<p>출처: ${a(NEWS27)}, ${a(LAW27)}</p></details>`;
 }
 const FREE=(b,due)=>[
- ...(due==null?[['임신·출산 진료비 바우처','임신 때 받은 국민행복카드 진료비는 출산예정일부터 2년이 지나면 사라집니다. 위에 출산예정일을 넣으면 마감일을 계산해 드려요.','https://www.gov.kr/portal/service/serviceInfo/SD0000007672']]:[]),
+ ...(due==null?[['임신·출산 진료비 바우처','임신 때 받은 국민행복카드 진료비는 출산예정일부터 2년이 지나면 사라집니다. 맨 위에서 출산예정일을 넣으면 마감일을 계산해 드려요.','https://www.gov.kr/portal/service/serviceInfo/SD0000007672']]:[]),
  ['고용보험이 없는 엄마의 출산급여 150만 원','프리랜서, 1인 사업자처럼 일은 하지만 출산전후휴가 급여를 못 받는 경우입니다. 출산일부터 1년 안에 신청하지 않으면 사라집니다. 이 아기는 '+fmt(endM(b,12))+'까지예요.','https://www.gov.kr/portal/service/serviceInfo/149200000153'],
  ['엄마의 출산전후휴가 급여','휴가가 끝난 날에서 12개월 안에 고용24에서 신청합니다. 고용보험 가입 기간이 180일 이상이어야 합니다.','https://www.easylaw.go.kr/CSA/template/hwp/csm/2604/2-3-1-5/parsed/content.view.html'],
  ['배우자 출산전후휴가 급여','휴가가 끝난 날에서 12개월 안에 신청합니다. 우선지원대상기업(중소기업 등) 소속이고 고용보험 가입 기간이 180일 이상이어야 합니다.','https://www.easylaw.go.kr/CSA/template/hwp/csm/2604/2-3-1-5/parsed/content.view.html'],
@@ -195,28 +257,45 @@ const opened=new Set();
 let list=[],lastGood=null,askReset=false;
 
 const dday=n=>n===today?'오늘까지':'D-'+(n-today);
+const ym=n=>D(n).getUTCFullYear()+'년 '+(D(n).getUTCMonth()+1)+'월';
+const far=n=>n-today<=60?(n-today)+'일 뒤':ym(n);           // 먼 일정은 며칠 뒤인지보다 몇 년 몇 월인지가 쓸모 있다
+const md=n=>(D(n).getUTCMonth()+1)+'월 '+D(n).getUTCDate()+'일';
+const span=(s,e)=>{const a=D(s).getUTCFullYear(),b=D(e).getUTCFullYear();return a+'년 '+md(s)+' ~ '+(a===b?'':b+'년 ')+md(e)};
 const TAG={over:'기한 지남',soft:'이달 안에'};
 function row(x,mode){
   const done=!!st.done[x.id],kind=x.e<today?'over':x.isSoft?'soft':'';
-  const tag=mode==='past'?(done?'완료':'지남'):mode==='next'?(x.s-today)+'일 뒤':TAG[kind]||dday(x.e);
-  const when=mode==='next'?fmt(x.s)+'부터 '+fmt(x.e)+'까지':kind==='soft'?'빨리 신청할수록 이득':fmt(x.e)+(kind==='over'&&mode==='open'?'까지였어요. 이미 했다면 체크하세요.':'까지');
-  return `<li class="${done?'done':''} ${mode==='open'&&kind!=='soft'&&x.e-today<=14?'hot':''}"><label><input type="checkbox" id="k-${x.id}" data-id="${x.id}" aria-label="${x.t} 완료" ${done?'checked':''}></label><h3>${x.t}</h3><div class="dd">${tag}</div><p class="when">${when}</p>
-  <details data-d="${x.id}" ${opened.has(x.id)||kind==='over'&&mode==='open'?'open':''}><summary>자세히</summary><dl>${kind==='over'&&!done&&x.late?`<div><dt>기한이 지났다면</dt><dd>${x.late}</dd></div>`:''}<div><dt>내용</dt><dd>${x.what}</dd></div><div><dt>방법</dt><dd>${x.how}</dd></div><div><dt>출처</dt><dd>${x.src.map(([n,u])=>`<a href="${u}" target="_blank" rel="noopener">${n}</a>`).join(', ')}</dd></div></dl></details></li>`;
+  const tag=mode==='past'?(done?'완료':'지남'):mode==='next'?far(x.s):TAG[kind]||dday(x.e);
+  const when=mode==='next'?span(x.s,x.e):kind==='soft'?'빨리 신청할수록 이득':fmt(x.e)+(kind==='over'&&mode==='open'?'까지였어요. 이미 했다면 체크하세요.':'까지');
+  return `<li class="${done?'done':''} ${mode==='open'&&kind!=='soft'&&x.e-today<=14?'hot':''}"><label><input type="checkbox" id="k-${x.id}" data-id="${x.id}" aria-label="${x.t} 완료" ${done?'checked':''}></label>
+  <details data-d="${x.id}" ${opened.has(x.id)||kind==='over'&&x.lead?'open':''}><summary><span class="tx"><${mode==='open'?'h4':'h3'}>${x.t}</${mode==='open'?'h4':'h3'}><span class="when">${when}</span></span><span class="dd">${tag}</span></summary><dl>${kind==='over'&&!done&&x.late?`<div><dt>기한이 지났다면</dt><dd>${x.late}</dd></div>`:''}<div><dt>내용</dt><dd>${x.what}</dd></div><div><dt>방법</dt><dd>${x.how}</dd></div><div><dt>출처</dt><dd>${x.src.map(([n,u])=>`<a href="${u}" target="_blank" rel="noopener">${n}</a>`).join(', ')}</dd></div></dl></details></li>`;
 }
 const SHORT={report:'출생신고',parent:'부모급여',child:'아동수당',helper:'산후도우미','helper-use':'산후도우미',insure:'피부양자',spouse:'배우자 휴가',power:'전기요금',both:'육아휴직',first:'첫만남',voucher:'진료비'};
 const short=i=>SHORT[i]||(i[0]==='c'?'검진 ':'구강 ')+i.slice(1)+'차';
+// 아기는 누워 있다가, 6개월부터 앉고, 돌부터 선다
+const FACE='<circle cx="32" cy="CY" r="13" fill="#ffe3c9" stroke="#201a10" stroke-width="2.5"/><path d="M31 TYq-1-5 3-6" fill="none" stroke="#201a10" stroke-width="2.5" stroke-linecap="round"/><circle cx="24.5" cy="KY" r="2.6" fill="#f3a08c"/><circle cx="39.5" cy="KY" r="2.6" fill="#f3a08c"/>';
+const face=(cy,eyes)=>FACE.replaceAll('CY',cy).replaceAll('TY',cy-12).replaceAll('KY',cy+4)+(eyes?`<circle cx="27.5" cy="${cy}" r="1.7"/><circle cx="36.5" cy="${cy}" r="1.7"/><path d="M29 ${cy+5}q3 3 6 0" fill="none" stroke="#201a10" stroke-width="2" stroke-linecap="round"/>`:`<path d="M25 ${cy}q2.5 2.5 5 0M34 ${cy}q2.5 2.5 5 0M30.5 ${cy+5}h3" fill="none" stroke="#201a10" stroke-width="2" stroke-linecap="round"/>`);
+const svg=s=>'<svg viewBox="0 0 64 64">'+s+'</svg>',INK='stroke="#201a10" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"';
+const BABY=[
+ svg(`<path d="M32 9c-13 0-18 9-18 20 0 14 6 34 18 34s18-20 18-34c0-11-5-20-18-20z" fill="#fff" ${INK}/>${face(26,0)}<path d="M15 37c8 7 22 8 34-1M19 48c9-1 18-5 26-11" fill="none" ${INK}/>`),
+ svg(`<path d="M20 60c-1-14 3-24 12-24s13 10 12 24z" style="fill:var(--mark)" ${INK}/><path d="M22 60H11a4 4 0 010-8h10M42 60h11a4 4 0 000-8H43" fill="#ffe3c9" ${INK}/>${face(23,1)}`),
+ svg(`<path d="M27 50v12M37 50v12" fill="none" stroke="#201a10" stroke-width="8" stroke-linecap="butt"/><path d="M27 50v10M37 50v10" stroke="#ffe3c9" stroke-width="3.5"/><path d="M23 36L11 27M41 36l12-9" stroke="#201a10" stroke-width="8" stroke-linecap="round"/><path d="M23 36L11 27M41 36l12-9" stroke="#ffe3c9" stroke-width="3.5" stroke-linecap="round"/><path d="M22 53c-1-12 2-21 10-21s11 9 10 21z" style="fill:var(--mark)" ${INK}/>${face(20,1)}`)];
 function ruler(b,first){
   const age=today-b,need=Math.max(age,first?first.e-b:0);
   const [W,gap]=[[140,10],[800,30.44],[2450,182.6]].find(([w])=>need<=w*.92)||[2450,182.6];
   const pos=n=>Math.max(0,Math.min(100,(n-b)/W*100)),p=pos(today);
   $('fill').style.width=p+'%';
   $('ticks').style.setProperty('--gap',gap/W*100+'%');
-  const el=$('now');el.textContent=age<0?'태어나기 '+(-age)+'일 전':age<=120?'오늘, '+(age+1)+'일째':'오늘';
-  el.style.left=p>60?'auto':p+'%';el.style.right=p>60?(100-p)+'%':'auto';
+  const el=$('now');el.textContent=age<0?'태어나기 '+(-age)+'일 전':'오늘 '+(age+1).toLocaleString('ko')+'일째';
+  el.style.left=p>60?'auto':p+'%';el.style.right=p>60?(100-p)+'%':'auto';el.className=p>60?'in':'';
+  // 백일과 돌은 자의 눈금으로 보여준다. 오늘 글자와 겹치면 뺀다
+  const wide=$('ruler').clientWidth||360,box=el.offsetWidth/wide*100+3,lo=p>60?p-box:p,hi=p>60?p:p+box;
+  $('marks').innerHTML=[[nth(b,100),'백일'],...['돌','두 돌','세 돌','네 돌','다섯 돌','여섯 돌'].map((t,i)=>[addM(b,12*(i+1)),t])].filter(([n])=>(n-b)/W<.95).filter(([,t])=>W<2000||t!=='백일').map(([n,t])=>[pos(n),t]).filter(([x])=>x+4<lo||x-4>hi).map(([x,t])=>`<span class="${x<p?'in':''}" style="left:${x}%">${t}</span>`).join('');
+  $('baby').innerHTML=BABY[age<180?0:age<365?1:2];$('baby').style.left='clamp(var(--half),'+p+'%,calc(100% - var(--half)))';
   const g=[];
   list.filter(x=>!x.isSoft&&!st.done[x.id]&&x.e>=today&&x.e-b<=W*.92).sort((a,c)=>a.e-c.e).forEach(x=>{const q=g[g.length-1];q&&pos(x.e)-pos(q[0].e)<20?q.push(x):g.push([x])});
-  $('flags').innerHTML=g.map(q=>`<div class="flag" style="left:${Math.max(10,Math.min(90,pos(q[0].e)))}%"><strong>${D(q[0].e).getUTCMonth()+1}월 ${D(q[0].e).getUTCDate()}일</strong><span>${short(q[0].id)}</span>${q.length>1?`<span>외 ${q.length-1}건</span>`:''}</div>`).join('');
+  $('flags').innerHTML=g.map(q=>`<div class="flag${Math.abs(Math.max(10,Math.min(90,pos(q[0].e)))-Math.max(7,Math.min(93,p)))/100*wide<72?' hi':''}" style="left:${Math.max(10,Math.min(90,pos(q[0].e)))}%"><strong>${D(q[0].e).getUTCMonth()+1}월 ${D(q[0].e).getUTCDate()}일</strong><span>${short(q[0].id)}</span>${q.length>1?`<span>외 ${q.length-1}건</span>`:''}</div>`).join('');
 }
+let editing=false;
 function draw(){
   tick();
   const b=parse(st.birth),good=inRange(b);
@@ -225,6 +304,8 @@ function draw(){
   if(good&&due!=null&&(due-b>140||b-due>30)){due=null;note=' 출산예정일이 생일과 너무 달라 계산에 쓰지 않았어요.'}
   const late=st.expected&&good&&b<=today;
   $('msg').textContent=b==null?'아기 생일을 넣어주세요.':!good?'태어나기 300일 전부터 만 6세까지 계산할 수 있어요. 날짜를 확인해 주세요.':(st.sample?'지금은 예시 날짜예요. 아기 생일로 바꿔보세요.':late?'예정일이 되었거나 지났어요. 태어났다면 실제 생일로 바꿔주세요.':b>today?'예정일 기준으로 계산했어요. 태어나면 실제 생일로 바꿔주세요.':askReset?'생일이 많이 바뀌었어요. 다른 아기라면 완료 체크를 지워주세요.':'')+note;
+  const can=good&&!st.sample;$('form').hidden=can&&!editing;$('fold').hidden=!can;$('edit').hidden=!(can&&!editing);
+  if(can)$('edit').innerHTML=(b>today?'예정일 ':'')+md(b)+(b>today?'':'생')+', '+(st.order==='2'?'둘째 이상':'첫째')+' <u>바꾸기</u>';
   $('ok').hidden=!(good&&(st.sample||late));$('reset').hidden=!(good&&askReset);
   $('result').hidden=$('ruler').hidden=$('hero').hidden=!good;
   if(!good){list=[];$('ics').disabled=true;return}
@@ -239,9 +320,15 @@ function draw(){
   const put=(id,a,empty)=>{$(id).innerHTML=a.map(x=>row(x,id)).join('')||`<li class="empty" style="display:block">${empty}</li>`;$('n-'+id).textContent=a.length+'건'};
   $('notice').innerHTML=notice(b,st.order==='2');$('notice').hidden=b<Y27;
   drawFree(b,due);
-  put('open',open,'지금 급한 일은 없어요.');put('next',next,'남은 일정이 없어요.');put('past',past,'아직 없어요.');
+  if(open[0])open[0].lead=1; // 기한이 지난 일은 첫 번째만 펼쳐 둔다
+  const G=[['한 달 안',x=>x.isSoft||x.e-today<=31],['석 달 안',x=>x.e-today<=92],['여유 있는 일',()=>true]],bag=[[],[],[]];
+  open.forEach(x=>bag[G.findIndex(g=>g[1](x))].push(x));
+  $('open').innerHTML=bag.map((q,i)=>q.length?`<h3 class="grp">${G[i][0]}</h3><ul>${q.map(x=>row(x,'open')).join('')}</ul>`:'').join('')||'<p class="empty">지금 급한 일은 없어요.</p>';$('n-open').textContent=open.length+'건';
+  const later=next.slice(3);put('next',next.slice(0,3),'남은 일정이 없어요.');$('n-next').textContent=next.length+'건';
+  $('laterbox').hidden=!later.length;$('later').innerHTML=later.map(x=>row(x,'next')).join('');if(later.length)$('latersum').textContent=ym(later[0].s)+'부터 '+later.length+'건 더 보기';
+  put('past',past,'아직 없어요.');
   const h=open.find(x=>!x.isSoft)||open[0];
-  $('hero').innerHTML=h?h.e<today?`<p>아직 안 했다면 지금 바로</p><b>${h.t}, 기한 지남</b><p>이미 했다면 아래에서 체크하세요.</p>`:`<p>가장 먼저 챙길 일</p><b>${h.t}, <span>${h.isSoft?'이달 안에':dday(h.e)}</span></b><p>${h.isSoft?'빨리 신청할수록 이득입니다.':fmt(h.e)+'까지입니다.'}</p>`:next[0]?`<p>지금 급한 일은 없어요</p><b>다음은 ${next[0].t}</b><p>${fmt(next[0].s)}부터 할 수 있습니다.</p>`:undone.length?'<b>남은 마감이 없어요</b>':'<b>모두 끝냈어요</b>';
+  $('hero').innerHTML=h?h.e<today?`<p>아직 안 했다면 지금 바로</p><b>${h.t}<i class="sr">, </i><span class="big tx4">기한 지남</span></b><p>이미 했다면 아래에서 체크하세요.</p>`:`<p>가장 먼저 챙길 일</p><b>${h.t}<i class="sr">, </i><span class="big${h.isSoft||h.e===today?' tx4':''}">${h.isSoft?'이달 안에':dday(h.e)}</span></b><p>${h.isSoft?'빨리 신청할수록 이득입니다.':fmt(h.e)+'까지입니다.'}</p>`:next[0]?`<p>지금 급한 일은 없어요</p><b>다음은 ${next[0].t}</b><p>${fmt(next[0].s)}부터 할 수 있습니다.</p>`:undone.length?'<b>남은 마감이 없어요</b>':'<b>모두 끝냈어요</b>';
   ruler(b,h&&!h.isSoft&&h.e>=today?h:null);
   $('ics').disabled=st.sample||!list.some(exportable);
   if(st.sample)$('icsmsg').textContent='생일을 먼저 넣으면 캘린더 파일을 받을 수 있어요.';
@@ -266,7 +353,8 @@ function setBirth(v){
   if(inRange(n)){const fut=n>today;if(fut&&(!st.due||st.due===old))st.due=v;st.expected=fut;askReset=lastGood!=null&&Math.abs(n-lastGood)>120&&Object.keys(st.done).length>0;lastGood=n}
   st.birth=v;
 }
-$('form').addEventListener('submit',e=>e.preventDefault());
+$('form').addEventListener('submit',e=>{e.preventDefault();if(st.sample||!inRange(parse(st.birth)))return;editing=false;draw();$('edit').focus()});
+$('edit').addEventListener('click',()=>{editing=true;draw();$('birth').focus()});
 $('form').addEventListener('change',e=>{
   const {id,value}=e.target;tick();
   if(id==='birth')setBirth(value);
@@ -274,17 +362,21 @@ $('form').addEventListener('change',e=>{
   else st[id]=value;
   save();if(id!=='order')$('due').value=st.due;if(id==='due')$('birth').value=st.birth;draw();
 });
-$('ok').addEventListener('click',()=>{if(st.sample)st.done={};st.sample=st.expected=false;lastGood=parse(st.birth);save();draw();$('birth').focus()});
-const clear=()=>{st={birth:iso(today-20),due:'',order:'1',done:{},sample:true,expected:false,uid:Math.random().toString(36).slice(2,12)};lastGood=null;askReset=false;opened.clear();syncForm();draw()};
-$('wipe').addEventListener('click',()=>{try{localStorage.removeItem(KEY)}catch{}clear();$('birth').focus()});
-$('reset').addEventListener('click',()=>{st.done={};st.uid=Math.random().toString(36).slice(2,12);askReset=false;save();draw();$('birth').focus()});
+$('ok').addEventListener('click',()=>{if(st.sample)st.done={};st.sample=st.expected=false;lastGood=parse(st.birth);save();draw();focusForm()});
+const focusForm=()=>$($('form').hidden?'edit':'birth').focus();
+const clear=()=>{editing=true;st={birth:iso(today-20),due:'',order:'1',done:{},sample:true,expected:false,uid:Math.random().toString(36).slice(2,12)};lastGood=null;askReset=false;opened.clear();syncForm();draw()};
+$('wipe').addEventListener('click',()=>{if(!confirm('생일과 완료 체크를 모두 지울까요? 되돌릴 수 없어요.'))return;try{localStorage.removeItem(KEY)}catch{}clear();$('birth').focus()});
+$('reset').addEventListener('click',()=>{st.done={};st.uid=Math.random().toString(36).slice(2,12);askReset=false;save();draw();focusForm()});
+let stampT;
 document.addEventListener('change',e=>{
   const i=e.target.dataset?.id;if(!i)return;
-  const ul=e.target.closest('ul'),at=[...ul.querySelectorAll('input')].indexOf(e.target),on=e.target.checked,name=list.find(x=>x.id===i)?.t;
+  const ul=e.target.closest('#open')||e.target.closest('ul'),at=[...ul.querySelectorAll('input')].indexOf(e.target),on=e.target.checked,name=list.find(x=>x.id===i)?.t;
   const o=read();if(!st.sample&&o?.birth===st.birth&&o.done&&typeof o.done==='object')st.done={...o.done}; // 다른 탭의 체크를 덮지 않는다
   on?st.done[i]=1:delete st.done[i];
-  save();draw();
-  const rest=ul.querySelectorAll('input');(rest[Math.min(at,rest.length-1)]||$('h-open')).focus({preventScroll:true});
+  save();
+  const move=()=>{const f=document.activeElement,keep=f!==document.body&&f?.dataset?.id!==i;draw();if(keep){f.id&&$(f.id)?.focus({preventScroll:true});return}const rest=ul.querySelectorAll('input');(rest[Math.min(at,rest.length-1)]||$('h-open')).focus({preventScroll:true})};
+  clearTimeout(stampT);
+  if(on&&!matchMedia('(prefers-reduced-motion:reduce)').matches){e.target.closest('li').insertAdjacentHTML('beforeend','<i class="stamp" aria-hidden="true">완료</i>');stampT=setTimeout(move,750)}else move();
   $('say').textContent=name+(on?' 완료로 옮겼어요.':' 완료를 취소했어요.');
 });
 document.addEventListener('toggle',e=>{const i=e.target.dataset?.d;if(i)e.target.open?opened.add(i):opened.delete(i)},true);
@@ -294,7 +386,7 @@ const newDay=()=>{const was=today;tick();if(was!==today)draw()};
 setInterval(newDay,6e4);document.addEventListener('visibilitychange',newDay);addEventListener('pageshow',newDay);
 const drawFree=(b,due)=>$('free').innerHTML=FREE(b,due).map(([t,p,u])=>`<li><h3>${t}</h3><p>${p}${u?` <a href="${u}" target="_blank" rel="noopener">출처</a>`:''}</p></li>`).join('');
 
-const start=d=>{load(d);if(!st.sample)lastGood=parse(st.birth);syncForm();draw()};
+const start=d=>{load(d);editing=st.sample;if(!st.sample)lastGood=parse(st.birth);syncForm();draw()};
 start(read());
 
 // 게시된 페이지에서는 downloads 기능으로, 일반 웹에서는 Blob 링크로 저장한다
@@ -306,7 +398,7 @@ $('ics').addEventListener('click',async()=>{
   try{
     if(dl)await dl.save({filename,data});
     else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/calendar'}));a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1e4)}
-    say('저장한 파일을 캘린더 앱에서 열거나 가져오세요. 구글 캘린더는 컴퓨터에서 설정의 가져오기를 쓰세요. 생일을 바꿔 다시 받았다면 전에 넣은 일정이 남아 있지 않은지 확인하세요.');
+    say('저장한 파일을 캘린더 앱에서 열거나 가져오세요. 마감 7일 전과 하루 전 알림이 들어 있어요. 구글 캘린더는 컴퓨터에서 설정의 가져오기를 쓰세요. 생일을 바꿔 다시 받았다면 전에 넣은 일정이 남아 있지 않은지 확인하세요.');
   }catch(e){say(e?.code==='declined'?'저장을 취소했어요.':e?.code==='host_unavailable'?'이 앱에서는 저장할 수 없어요. 브라우저에서 열어 받아주세요.':'저장하지 못했어요. 잠시 뒤 다시 눌러주세요.')}
 });
 }
