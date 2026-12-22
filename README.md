@@ -3,7 +3,7 @@
 | 폴더 | 서비스 | 주소 | 배포 |
 |---|---|---|---|
 | `jettae` | 제때육아: 육아 행정 마감 달력 | https://mrfabulous00.github.io/jettae/ | `main`에 올리면 GitHub Pages로 자동 배포 |
-| `gyodae` | 부부 교대 보드: 마지막 수유, 기저귀, 잠, 약 | https://gyodae.gyodae.workers.dev | Cloudflare에 직접 배포 |
+| `gyodae` | 부부 교대 보드: 마지막 수유, 기저귀, 잠, 약 | https://gyodae.gyodae.workers.dev | `main`에 올리면 GitHub Actions가 검사한 뒤 Cloudflare로 자동 배포 |
 
 이 저장소의 이름을 바꾸면 제때육아 주소가 끊깁니다.
 
@@ -22,7 +22,7 @@ BASE=http://localhost:8787 npm test                  # Git Bash
 $env:BASE='http://localhost:8787'; npm test           # PowerShell
 ```
 
-배포:
+배포는 `main`에 올리면 자동으로 됩니다. 저장소 Secrets의 `CLOUDFLARE_API_TOKEN`을 씁니다. `migrations`를 바꿨다면 올리기 전에 첫 줄을 직접 실행합니다. 손으로 배포할 때:
 
 ```sh
 npx wrangler d1 migrations apply gyodae --remote   # migrations를 바꿨을 때만
