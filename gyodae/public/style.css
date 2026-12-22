@@ -16,6 +16,9 @@ button:active{filter:brightness(.92)}button:disabled{opacity:.5}
 .plain{max-width:480px;margin:0 auto;padding-top:22vh;display:grid;gap:20px;color:var(--soft)}
 .plain h1{font-size:34px;line-height:1.2;font-weight:800;color:var(--ink);letter-spacing:-.03em}.plain .lead{font-size:19px;color:var(--ink)}
 
+a{color:inherit;text-underline-offset:4px}.plain a{display:inline-block;padding:10px 0}
+.doc{max-width:640px;margin:0 auto;padding:20px 0 0}.doc h1{font-size:28px;font-weight:800;line-height:1.25;padding:12px 0 4px}.doc h2{font-size:19px;font-weight:800;padding:28px 0 6px}.doc p+p{padding-top:8px}.doc ul{margin:6px 0 0;padding-left:20px}.doc li{padding:3px 0}.doc .back{display:inline-block;padding:10px 0}
+
 .k-feed{--c:light-dark(#cde5d3,#23443a);--d:light-dark(#255f47,#9ad0b4)}.k-pee{--c:light-dark(#f8e6a4,#483e1c);--d:light-dark(#765a00,#ecd37a)}.k-poo{--c:light-dark(#ecd2b5,#4a351f);--d:light-dark(#7a481d,#e0b388)}
 .k-sleep{--c:light-dark(#d3dbf6,#2c3558);--d:light-dark(#3d4d95,#b4c0f2)}.k-med{--c:light-dark(#f9d1c6,#54291f);--d:light-dark(#a63322,#f2a594)}
 .ic{width:26px;height:26px;display:block;flex:none;color:var(--d)}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -84,6 +87,7 @@ dialog::backdrop{background:rgb(4 12 9/.55)}dialog form{display:grid;gap:14px}di
 fieldset{border:0;margin:0;padding:0;min-width:0}legend{font-size:15px;font-weight:600;color:var(--soft);padding:0 0 4px}#fields{display:grid;gap:14px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}.chips button,.chips label{flex:1 0 auto;min-height:48px;display:grid;place-items:center;padding:0 14px;border-radius:12px;background:var(--btn);font-weight:700;cursor:pointer}
 .chips input{position:absolute;opacity:0;width:1px;height:1px}.chips label:has(:checked){background:var(--ink);color:var(--bg)}.chips label:has(:focus-visible){outline:3px solid var(--mark);outline-offset:2px}
+#joined{padding:12px 14px;font-weight:600;border-radius:14px;background:var(--bg);border:1px solid var(--line)}
 .kidrow{display:flex;align-items:end;gap:4px}.kidrow .field{flex:1}.kidrow .ghost{min-height:52px;padding:0 10px}#kidrows{display:grid;gap:12px}#addkid{min-height:48px}
 #medwho{display:grid;gap:6px}#medwho p{font-size:15px;font-weight:600;color:var(--soft)}#medwho.bad p{color:var(--med);font-weight:800}#medlist span span{display:block;text-align:right}
 .check{display:flex;align-items:center;gap:12px;min-height:48px;font-weight:600;cursor:pointer}.check input{flex:none;width:24px;height:24px;margin:0;accent-color:var(--ink)}#ask-no{flex:1 0 100%;min-height:52px}

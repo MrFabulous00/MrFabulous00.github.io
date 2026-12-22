@@ -486,11 +486,13 @@ $('del').onclick = () => {
 };
 
 /* 이름, 링크, 보드 */
-const askName = () => new Promise(done => {
+const askName = (joined = false) => new Promise(done => {
+  $('joined').hidden = $('notmine').hidden = !joined;
   $('me').value = me; $('who').showModal();
   $('who').onclose = () => { $('myname').textContent = me ? '지금은 ' + me : '아직 없어요'; paint(); done(); };
 });
 const setName = s => { me = cleanName(s); store.set('me', me); $('who').close(); };
+$('notmine').onclick = () => { forget(B.secret); leave(); $('who').close(); };
 $('names').onclick = e => { const b = e.target.closest('button'); if (b) setName(b.textContent); };
 $('who').querySelector('form').onsubmit = e => { e.preventDefault(); setName($('me').value); };
 /* 아이 이름과 수 */
@@ -529,13 +531,17 @@ $('namelater').onclick = () => { store.set('noname', 1); paint(); $('menu').focu
 $('menu').onclick = () => { paintMl(); $('kidnames').textContent = (K.map(k => nameOf(k.i)).filter(Boolean).join(', ') || '아직 없어요') + (K.length > 1 ? '' : '. 쌍둥이도 함께 쓸 수 있어요'); $('myname').textContent = me ? '지금은 ' + me : '아직 없어요'; $('settings').showModal(); };
 $('rename').onclick = () => { $('settings').close(); askName(); };
 
-async function share() {
-  const url = location.origin + '/#' + B.secret; $('settings').close();
+/* 우리 집 보드의 열쇠와 서비스 주소를 헷갈려 보내지 않게 누구에게 보내는지부터 고른다 */
+const share = () => { $('settings').close(); $('send').showModal(); };
+async function sendLink(url, copied) {
+  $('send').close();
   if (navigator.share && matchMedia('(pointer:coarse)').matches) {
     try { await navigator.share({ title: '부부 교대 보드', url }); return; } catch (e) { if (e.name === 'AbortError') return; }
   }
-  try { await navigator.clipboard.writeText(url); say('링크를 복사했어요. 상대방에게 붙여 보내세요.'); } catch { prompt('이 링크를 복사해 보내세요.', url); }
+  try { await navigator.clipboard.writeText(url); say(copied); } catch { prompt('이 링크를 복사해 보내세요.', url); }
 }
+$('sendboard').onclick = () => sendLink(location.origin + '/#' + B.secret, '초대 링크를 복사했어요. 함께 돌보는 사람에게만 보내세요.');
+$('sendsite').onclick = () => sendLink(location.origin + '/', '소개 주소를 복사했어요. 우리 집 기록은 들어 있지 않아요.');
 $('rotate').onclick = async () => {
   if (!confirm('새 링크를 만들까요? 이전 링크는 바로 끊기고, 상대방에게 새 링크를 다시 보내야 해요.')) return;
   $('settings').close(); clearTimeout(timer);
@@ -579,10 +585,29 @@ $('make').onclick = async () => {
   } catch (e) { $('startmsg').textContent = e.status === 429 ? '잠시 뒤에 다시 눌러주세요.' : '연결이 안 돼 만들지 못했어요. 인터넷을 확인하고 다시 눌러주세요.'; }
   $('make').disabled = false;
 };
+/* 다른 앱 안의 브라우저는 저장 공간이 따로라서, 쓰기 전에 원래 브라우저로 열게 한다 */
+const kakao = /KAKAOTALK/i.test(navigator.userAgent), inapp = kakao || /NAVER\(inapp|DaumApps|Instagram|FBAN|FBAV|\bLine\//i.test(navigator.userAgent);
+const lastBoard = () => { const s = store.get('last'); return typeof s === 'string' && isSecret(s) ? s : null; };
+const hereUrl = () => location.origin + '/' + (location.hash || (lastBoard() ? '#' + lastBoard() : ''));
+$('openout').onclick = () => {
+  location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(hereUrl());
+  setTimeout(() => { if (!document.hidden) $('outhelp').hidden = false; }, 1500);   // 카카오톡 버전에 따라 안 열릴 수 있다
+};
+$('copyout').onclick = async () => {
+  try { await navigator.clipboard.writeText(hereUrl()); $('copyout').textContent = '복사했어요'; } catch { prompt('이 주소를 복사해 사파리나 크롬에 붙여 넣으세요.', hereUrl()); }
+  $('outhelp').hidden = false;
+};
+let stay = !!store.get('inapp');
+$('stay').onclick = () => { stay = true; store.set('inapp', 1); $('outside').hidden = true; boot(); };
+
 async function boot() {
-  const h = location.hash.slice(1), last = store.get('last');
-  const secret = isSecret(h) ? h : !h && typeof last === 'string' && isSecret(last) ? last : null;
-  if (secret) { await enter(secret); if (!me) await askName(); return; }
+  if (inapp && !stay) { $('openout').hidden = !kakao; $('outhelp').hidden = kakao; $('outside').hidden = false; return; }
+  const h = location.hash.slice(1), last = lastBoard();
+  let secret = isSecret(h) ? h : !h ? last : null;
+  // 쓰던 보드가 있는데 처음 보는 보드의 링크를 열면, 쓰던 보드를 잃지 않게 먼저 묻는다
+  if (last && isSecret(h) && h !== last && !store.get('b:' + h) &&
+    !confirm('이 휴대폰에서 쓰던 보드와 다른 보드예요.\n\n우리 집에서 새로 받은 링크라면 확인을 누르세요. 다른 가족의 보드라면 취소를 누르세요. 취소하면 쓰던 보드를 열어요.')) secret = last;
+  if (secret) { await enter(secret); if (!me) await askName(!!h && secret === h); return; }
   leave(); if (h) $('startmsg').textContent = '링크가 잘렸거나 잘못됐어요. 받은 링크를 처음부터 끝까지 다시 열어주세요.';
 }
 document.addEventListener('visibilitychange', wake);
