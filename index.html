@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>육아 행정 마감 달력</title>
+<meta name="claude:search" content="아기 생일을 넣으면 출생신고, 부모급여, 아동수당, 첫만남이용권, 산후도우미, 배우자 휴가, 영유아 건강검진의 신청 마감일을 계산해 주는 한국어 페이지. 노란 키재기 자 위에 마감일이 표시되고, 할 일을 체크하거나 캘린더 파일로 저장할 수 있다. 출산 후 할 일 체크리스트, 육아 D-day 계산기.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17140d);--ink:light-dark(#201a10,#f6efdf);--soft:light-dark(#645b4b,#b9ae97);--line:light-dark(#e4dccb,#3a3426);--red:light-dark(#c9281c,#ff8674);--sun:#ffd02e;--sunink:#201a10}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
+.band{padding:clamp(24px,4vw,48px) max(5vw,16px)}
+.band>*{max-width:1080px;margin-inline:auto}
+header{background:var(--sun);color:var(--sunink)}
+h1{font-size:20px;font-weight:800;margin:0 auto 20px}
+h2{font-size:24px;font-weight:800;line-height:1.2;margin:0 auto 4px}
+h2 small{font-size:16px;font-weight:600;color:var(--soft);margin-left:6px}
+p{margin:0}
+form{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:end}
+label.f{display:grid;gap:4px;font-size:14px;font-weight:600}
+input[type=date],select{font-family:inherit;font-size:16px;font-weight:600;height:48px;padding:0 12px;border:2px solid var(--sunink);border-radius:8px;background:#fff;color:#201a10;color-scheme:light}
+#msg{font-size:14px;margin-top:10px;min-height:22px}
+#hero{margin-top:22px}
+#hero b{display:block;font-size:clamp(32px,7vw,52px);line-height:1.1;font-weight:800;margin-block:2px 8px}
+#ruler{position:relative;height:160px;margin-top:26px}
+#track{position:absolute;inset:32px 0 auto;height:34px;border:2px solid var(--sunink);border-radius:4px;overflow:hidden;background:#fff}
+#fill{height:100%;background:var(--sunink)}
+#ticks{position:absolute;inset:auto 0 0;height:12px;background:repeating-linear-gradient(90deg,#8a7b55 0 1px,transparent 1px var(--gap))}
+#now{position:absolute;top:0;font-size:14px;font-weight:800;white-space:nowrap}
+.flag{position:absolute;top:66px;width:20%;transform:translateX(-50%);text-align:center;font-size:13px;line-height:1.35}
+.flag::before{content:"";display:block;width:3px;height:14px;margin:0 auto 4px;background:#c9281c}
+.flag strong,.flag span{display:block;white-space:nowrap}
+ul{list-style:none;padding:0;margin:12px auto 0}
+li{border-top:1px solid var(--line);display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:0 8px;padding:12px 0}
+li>label{grid-row:1/3;width:44px;height:44px;display:grid;place-items:center;cursor:pointer;margin-left:-10px}
+input[type=checkbox]{width:24px;height:24px;accent-color:#c9281c;margin:0;cursor:pointer}
+h3{font-size:18px;font-weight:800;line-height:1.35;margin:0}
+.when{grid-column:2/-1;color:var(--soft);font-size:15px}
+.dd{font-size:20px;font-weight:800;white-space:nowrap;text-align:right}
+.hot .dd{color:var(--red)}
+.done h3{text-decoration:line-through;color:var(--soft)}
+details{grid-column:2/-1}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-size:15px;font-weight:600;text-decoration:underline;text-underline-offset:4px;width:max-content;max-width:100%}
+details dl{margin:0 0 8px;display:grid;gap:8px;max-width:64ch}
+dt{font-size:14px;font-weight:800}dd{margin:0}
+a{color:inherit;text-underline-offset:3px}
+button{font-family:inherit;font-size:16px;font-weight:800;line-height:1.2;min-height:48px;padding:10px 20px;border:0;border-radius:8px;background:var(--ink);color:var(--bg);cursor:pointer}
+:focus-visible{outline:3px solid #2467d6;outline-offset:2px}
+.cal{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin-top:20px}
+.cal p{font-size:15px;color:var(--soft);flex:1 1 260px}
+.fold>summary{font-size:18px;font-weight:800}
+.free li{display:block}
+.empty{padding:16px 0;color:var(--soft)}
+footer{background:var(--sun);color:var(--sunink);font-size:15px}
+footer p+p{margin-top:8px}
+header button,footer button{background:var(--sunink);color:#fff}button:disabled{opacity:.45;cursor:default}.act{display:flex;gap:8px;flex-wrap:wrap}.act button{margin-top:8px;min-height:44px}#notice p{margin-top:8px;padding-right:max(0px,100% - 70ch)}#hero span{white-space:nowrap}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+[hidden]{display:none!important}
+@media(max-width:480px){.dd{font-size:17px}label.f{flex:1 1 140px}input[type=date],select{width:100%}}
+</style>
+</head>
+<body>
+<header class="band">
+  <h1>육아 행정 마감 달력</h1>
+  <form id="form">
+    <label class="f" for="birth">생일 (출산 전이면 예정일)<input type="date" id="birth" required></label>
+    <label class="f" for="due">출산예정일 (선택)<input type="date" id="due"></label>
+    <label class="f" for="order">출생 순서<select id="order"><option value="1">첫째</option><option value="2">둘째 이상</option></select></label>
+  </form>
+  <p id="msg" role="status"></p>
+  <p class="act"><button type="button" id="ok" hidden>이 날짜에 태어났어요</button><button type="button" id="reset" hidden>완료 체크 지우기</button></p>
+  <div id="hero" aria-live="polite"></div>
+  <div id="ruler"><div id="now"></div><div id="track"><div id="fill"></div><div id="ticks"></div></div><div id="flags"></div></div>
+</header>
+<main id="result">
+  <section class="band" id="notice" hidden></section>
+  <p id="say" role="status" class="sr"></p>
+  <section class="band">
+    <h2 id="h-open" tabindex="-1">지금 챙길 일<small id="n-open"></small></h2>
+    <ul id="open"></ul>
+    <div class="cal" id="cal"><button type="button" id="ics">캘린더 파일 받기</button><p id="icsmsg">남은 일정의 시작일과 마감일을 캘린더에 넣습니다. 마감 7일 전과 하루 전 알림이 들어 있고, 앱에 따라 알림은 빠질 수 있어요.</p></div>
+  </section>
+  <section class="band" style="padding-top:0">
+    <h2>다가오는 일<small id="n-next"></small></h2>
+    <ul id="next"></ul>
+  </section>
+  <section class="band" style="padding-top:0">
+    <h2>해당되면 따로 챙길 마감</h2>
+    <ul class="free" id="free"></ul>
+  </section>
+  <section class="band" style="padding-top:0">
+    <details class="fold" id="pastbox"><summary>끝냈거나 지난 일 <span id="n-past" style="margin-left:6px"></span></summary><ul id="past"></ul></details>
+  </section>
+</main>
+<footer class="band">
+  <p><strong>2026년 12월 22일에 확인한 내용입니다.</strong> 제도는 바뀔 수 있으니 신청 전에 각 항목의 출처를 확인하세요. 복지 상담 129, 고용 상담 1350, 건강보험 1577-1000.</p>
+  <p>날짜 세는 법이 애매한 항목은 더 이른 날로 표시했습니다.</p>
+  <p id="store">입력한 날짜와 체크 기록은 이 브라우저에 저장하고 다른 곳으로 보내지 않습니다. 캘린더 파일을 다른 서비스에 넣으면 그 서비스에도 일정이 저장됩니다.</p>
+  <p><button type="button" id="wipe">저장된 기록 지우기</button></p>
+</footer>
+<script>
+{
+const $=i=>document.getElementById(i),DAY=864e5,KEY='baby-deadline-v1';
+// 날짜는 모두 "UTC 자정 기준 일수"로 다뤄 시간대 오차를 피한다
+const D=n=>new Date(n*DAY),iso=n=>D(n).toISOString().slice(0,10);
+const parse=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s||'');if(!m)return null;const n=Date.UTC(+m[1],m[2]-1,+m[3])/DAY;return iso(n)===s?n:null};
+let now,today;
+const tick=()=>{now=new Date();today=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/DAY};tick();
+const addM=(n,m)=>{const d=D(n),y=d.getUTCFullYear(),k=d.getUTCMonth()+m,last=new Date(Date.UTC(y,k+1,0)).getUTCDate();return Date.UTC(y,k,Math.min(d.getUTCDate(),last))/DAY};
+const endM=(n,m)=>addM(n,m)-1;      // n개월이 되기 전날
+const nth=(n,k)=>n+k-1;             // 출생일을 1일째로 셀 때 k일째
+const fmt=n=>{const d=D(n),y=d.getUTCFullYear();return (y===now.getFullYear()?'':y+'년 ')+(d.getUTCMonth()+1)+'월 '+d.getUTCDate()+'일('+'일월화수목금토'[d.getUTCDay()]+')'};
+
+const KDCA=['질병관리청 국가건강정보포털','https://health.kdca.go.kr/healthinfo/biz/health/ntcnInfo/healthSourc/thtimtCntnts/thtimtCntntsView.do?thtimt_cntnts_sn=131'];
+const GIMPO=['김포시보건소 검진기간 예시','https://www.gimpo.go.kr/health/contents.do?key=2211'];
+const checkup=(id,t,s,e,label)=>({id,t,s,e,what:label+'에 무료로 받는 검진입니다. 기간이 지나면 무료로 받을 수 없으니 미리 예약하세요.',how:'가까운 영유아 검진기관에 예약합니다. 정확한 개인별 기간은 국민건강보험공단에서 조회할 수 있습니다.',src:[KDCA,GIMPO]});
+
+// 2027-01-21 이후 출생아는 급여 신청 절차가 없어지고(아동수당법 법률 제22101호 부칙 제2조),
+// 2027년생은 아동기본수당·아이맞이지원금 개편 대상이다
+const Y27=parse('2027-01-01'),AUTO=parse('2027-01-21'),JUL27=parse('2027-07-01');
+const LAW27=['아동수당법 2027년 1월 21일 시행본','https://www.law.go.kr/LSW/lsInfoR.do?efYd=20270121&lsiSeq=291247'],NEWS27=['보건복지부 2027년 예산 발표','https://www.korea.kr/news/policyNewsView.do?newsId=148977274'];
+function items(b,due,second){
+  const L=[
+  {id:'report',must:1,t:'출생신고',s:b,e:endM(b,1),
+   what:'출생 후 1개월 안에 해야 하고, 늦으면 5만 원 이하 과태료가 나올 수 있습니다. 주민등록번호가 나와야 다른 신청도 이어서 할 수 있어요.',
+   how:'주민센터를 방문하거나, 대상 병원에서 태어났다면 인터넷으로도 할 수 있습니다. 방문할 때 행복출산 원스톱 서비스로 여러 지원을 함께 신청할 수 있는지 물어보세요.',late:'지금이라도 바로 신고하세요.',
+   src:[['찾기쉬운 생활법령','https://www.easylaw.go.kr/CSA/template/hwp/csm/1830/2-1-1-3/parsed/content.view.html']]},
+  {id:'parent',must:1,t:'부모급여 신청',s:b,e:nth(b,60),
+   what:'0세는 월 100만 원, 1세는 월 50만 원입니다. 60일 안에 신청하면 태어난 달부터 소급해서 받습니다. 저절로 지급되지 않으니 직접 신청하세요.',
+   how:'주민센터, 복지로, 정부24에서 신청합니다. 나중에 어린이집이나 종일제 아이돌봄을 이용하면 보육료나 돌봄 서비스를 따로 신청해야 합니다.',late:'늦어도 신청은 할 수 있지만 지난달 치는 받기 어렵습니다. 바로 신청하세요.',
+   src:[['복지로 2026년 부모급여 안내','https://www.bokjiro.go.kr/ssis-tbu/cms/pc/customer/notice/1309189_1141.html']]},
+  {id:'child',must:1,t:'아동수당 신청',s:b,e:nth(b,60),
+   what:'월 10만 원이고, 비수도권과 인구감소지역은 더 받습니다. 태어난 날을 포함해 60일 안에 신청하면 태어난 달부터 소급합니다.',
+   how:'부모급여와 함께 주민센터, 복지로, 정부24에서 신청합니다.',late:'늦어도 신청은 할 수 있지만 지난달 치는 받기 어렵습니다. 바로 신청하세요.',
+   src:[['정부24 아동수당','https://www.gov.kr/portal/rcvfvrSvc/dtlEx/135200000120'],['보건복지부 2026년 확대 안내','https://www.mohw.go.kr/board.es?mid=a10503010100&bid=0027&list_no=1490257&act=view']]},
+  {id:'helper',t:'산후도우미 신청',s:Math.min((due??b)-40,b),e:nth(b,60),
+   what:'산모·신생아 건강관리 지원입니다. 출산예정일 40일 전부터 출산 후 60일까지 신청할 수 있습니다. 기본 대상은 기준중위소득 150% 이하지만, 넘더라도 둘째 이상 등 지역별 예외가 많으니 보건소에 꼭 물어보세요.',
+   how:'주소지 보건소나 복지로에서 신청합니다. 미숙아 등으로 입원했다면 퇴원일부터 30일 안에 신청합니다.',
+   src:[['찾기쉬운 생활법령','https://www.easylaw.go.kr/CSA/template/hwp/csm/735/3-3-2-14/parsed/content.view.html'],['영등포구 보건소','https://www.ydp.go.kr/health/contents.do?key=3540&']]},
+  {id:'helper-use',t:'산후도우미 바우처 다 쓰기',s:b,e:nth(b,90),
+   what:'출산일부터 90일이 지나면 남은 바우처가 사라집니다. 미숙아 등으로 입원했다면 퇴원일부터 90일(출산 후 2년 한도), 세쌍둥이 이상은 100일일 수 있어요.',
+   how:'제공기관과 일정을 잡을 때 마지막 이용일이 이 날짜 안에 드는지 확인하세요.',
+   src:[['찾기쉬운 생활법령','https://www.easylaw.go.kr/CSA/template/hwp/csm/735/3-3-2-14/parsed/content.view.html']]},
+  {id:'insure',must:1,t:'건강보험 피부양자 등록',s:b,e:nth(b,90),
+   what:'공단이 안내하는 신고 기간은 14일입니다. 신생아의 자격은 태어난 날부터 인정되지만, 늦으면 확인할 일이 생길 수 있어 90일을 넘기지 않도록 잡았습니다.',
+   how:'직장가입자는 회사나 국민건강보험공단을 통해 신고합니다. 지역가입자는 공단에 문의하세요.',late:'지금 신고하면서 태어난 날부터 적용되는지 공단 1577-1000에 확인하세요.',
+   src:[['국민건강보험공단 피부양자 안내','https://www.nhis.or.kr/nhis/policy/wbhada07300m01.do']]},
+  {id:'spouse',t:'배우자 출산전후휴가 20일 쓰기',s:Math.min((due??b)-50,b),e:nth(b,120),
+   what:'출산예정일 50일 전부터 출산 후 120일까지 쓸 수 있는 유급 휴가입니다. 예전 이름은 배우자 출산휴가예요. 120일이 지나면 남은 휴가를 쓸 수 없습니다.',
+   how:'회사에 사용일을 적은 문서로 알립니다. 3회까지 나눠 쓸 수 있습니다.',late:'이미 쓴 휴가의 급여 신청이 남았는지 확인하세요.',
+   src:[['고용노동부 2026년 9월 개정 안내','https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=19964'],['남녀고용평등법 제18조의2','https://www.law.go.kr/법령/남녀고용평등과일ㆍ가정양립지원에관한법률/제18조의2']]},
+  {id:'power',t:'전기요금 할인 신청',s:b,e:endM(b,36),soft:1,
+   what:'3세 미만 아기가 있으면 전기요금을 30%, 월 1만 6천 원까지 깎아줍니다. 신청한 달부터 적용되니 미룰수록 손해예요. 다자녀 할인과는 중복되지 않습니다.',
+   how:'한국전력 123에 전화하거나 주민센터에서 신청합니다. 아파트는 관리사무소에서도 됩니다.',
+   src:[['정부24 서비스 안내','https://www.gov.kr/portal/rcvfvrSvc/dtlEx/B41000200003'],['한국전력 출산가구 할인','https://cyber.kepco.co.kr/ckepco/front/jsp/CY/F/A/CYFAPP0010102.jsp?sn=32']]},
+  {id:'both',t:'부모 모두 육아휴직 시작하기 (6+6)',s:b,e:endM(b,18),
+   what:'아기가 18개월이 되기 전에 부모가 각각 육아휴직을 시작하면 첫 6개월 급여가 올라갑니다. 동시에 쓰지 않아도 됩니다.',
+   how:'회사에 육아휴직을 신청하고, 급여는 고용24에서 신청합니다. 고용보험 가입 기간이 180일 이상이어야 하고, 공무원과 사립학교 교원은 대상이 아닙니다.',
+   src:[['정책브리핑 6+6 부모육아휴직제','https://www.korea.kr/news/policyNewsView.do?newsId=148930202']]},
+  {id:'first',t:'첫만남이용권 '+(second?'300':'200')+'만 원 '+(b>=AUTO?'다 쓰기':'신청하고 다 쓰기'),s:b,e:endM(b,24),
+   what:b>=AUTO?'신청 없이 지급하도록 법이 바뀌었습니다. 2년이 지나면 남은 금액이 사라지니 받은 뒤 잊지 말고 쓰세요. 7월 이후 새 지원금과 어떻게 정산되는지도 확인하세요.':'2년이 지나면 남은 금액이 사라집니다. 출생신고만으로는 지급되지 않아 따로 신청해야 합니다. 2027년 1월 21일부터는 그때까지 신청하지 않은 2세 미만 아기도 신청 없이 지급하도록 법이 바뀌었습니다.',
+   how:b>=AUTO?'지급 방법은 출생신고할 때 주민센터에 물어보세요.':'주민센터, 복지로, 정부24에서 신청하면 국민행복카드로 들어옵니다.',
+   src:[['정부24 서비스 안내','https://www.gov.kr/portal/rcvfvrSvc/dtlEx/135200005015'],LAW27]},
+  {id:'voucher',t:'임신·출산 진료비 바우처 다 쓰기',s:b,e:due==null?null:endM(Math.min(due,b),24),
+   what:'임신 때 받은 국민행복카드 진료비의 남은 금액입니다. 출산 전에 신청했다면 출산예정일부터, 출산 후에 신청했다면 출산일부터 2년까지 쓸 수 있어 둘 중 이른 날로 계산했습니다.',
+   how:'병원과 약국에서 결제할 때 씁니다. 잔액은 카드사에서 확인하세요.',
+   src:[['정부24 서비스 안내','https://www.gov.kr/portal/service/serviceInfo/SD0000007672']]},
+  checkup('c1','영유아 건강검진 1차',nth(b,14),nth(b,35),'생후 14~35일')];
+  [[4,6],[9,12],[18,24],[30,36],[42,48],[54,60],[66,71]].forEach(([p,q],i)=>L.push(checkup('c'+(i+2),'영유아 건강검진 '+(i+2)+'차',addM(b,p),endM(b,q+1),'생후 '+p+'~'+q+'개월')));
+  [[18,29],[30,41],[42,53],[54,65]].forEach(([p,q],i)=>L.push(checkup('o'+(i+1),'영유아 구강검진 '+(i+1)+'차',addM(b,p),endM(b,q+1),'생후 '+p+'~'+q+'개월')));
+  return L.filter(x=>!(b>=AUTO&&(x.id==='parent'||x.id==='child'))&&!(b>=JUL27&&x.id==='first')&&x.e!=null);
+}
+function notice(b,second){
+  if(b<Y27)return '';
+  const a=([n,u])=>`<a href="${u}" target="_blank" rel="noopener">${n}</a>`;
+  return `<h2>2027년생은 급여가 바뀝니다</h2><p>아동수당, 부모급여, 첫만남이용권이 아동기본수당(월 20만 원, 우대지역 30만 원)과 아이맞이지원금(${second?'둘째 1,200만 원, 셋째 이상 1,500만 원':'첫째 1,000만 원'}, 우대지역은 500만 원 추가)으로 합쳐질 예정입니다. ${b<JUL27?'1~6월에 태어난 아기는 기존 급여를 먼저 받고, 7월 이후 차액을 받습니다. ':''}예산은 확정됐지만, 2026년 12월 21일 보도 기준으로 근거 법안의 국회 본회의 의결이 남아 있어 달라질 수 있습니다.</p>${b>=AUTO?'<p>1월 21일 이후 태어난 아기는 따로 신청하지 않아도 태어난 달부터 지급하도록 법이 바뀌었습니다. 출생신고할 때 받을 계좌를 어떻게 등록하는지 주민센터에 물어보세요.</p>':'<p>1월 20일까지 태어난 아기는 지금처럼 60일 안에 직접 신청해야 합니다.</p>'}<p>출처: ${a(NEWS27)}, ${a(LAW27)}</p>`;
+}
+const FREE=(b,due)=>[
+ ...(due==null?[['임신·출산 진료비 바우처','임신 때 받은 국민행복카드 진료비는 출산예정일부터 2년이 지나면 사라집니다. 위에 출산예정일을 넣으면 마감일을 계산해 드려요.','https://www.gov.kr/portal/service/serviceInfo/SD0000007672']]:[]),
+ ['고용보험이 없는 엄마의 출산급여 150만 원','프리랜서, 1인 사업자처럼 일은 하지만 출산전후휴가 급여를 못 받는 경우입니다. 출산일부터 1년 안에 신청하지 않으면 사라집니다. 이 아기는 '+fmt(endM(b,12))+'까지예요.','https://www.gov.kr/portal/service/serviceInfo/149200000153'],
+ ['엄마의 출산전후휴가 급여','휴가가 끝난 날에서 12개월 안에 고용24에서 신청합니다. 고용보험 가입 기간이 180일 이상이어야 합니다.','https://www.easylaw.go.kr/CSA/template/hwp/csm/2604/2-3-1-5/parsed/content.view.html'],
+ ['배우자 출산전후휴가 급여','휴가가 끝난 날에서 12개월 안에 신청합니다. 우선지원대상기업(중소기업 등) 소속이고 고용보험 가입 기간이 180일 이상이어야 합니다.','https://www.easylaw.go.kr/CSA/template/hwp/csm/2604/2-3-1-5/parsed/content.view.html'],
+ ['육아휴직 급여','휴직을 시작하고 1개월 뒤부터, 끝난 날에서 12개월 안에 고용24에서 신청합니다.','https://www.korea.kr/news/policyNewsView.do?newsId=148930202'],
+ ['미숙아·선천성이상아 의료비','마지막 퇴원일에서 6개월 안에 주소지 보건소에 신청합니다.','https://www.easylaw.go.kr/CSA/template/hwp/csm/735/3-4-2-19/parsed/content.view.html'],
+ ['시·군·구 출산지원금','금액, 거주 기간 조건, 마감이 지역마다 다릅니다. 출생신고할 때 주민센터에 꼭 물어보세요.','']
+];
+
+let st={birth:iso(today-20),due:'',order:'1',done:{},sample:true,expected:false,uid:Math.random().toString(36).slice(2,12)};
+const inRange=b=>b!=null&&b<=today+300&&b>=addM(today,-73);
+const load=o=>{if(!o||typeof o!=='object'||parse(o.birth)==null)return;
+  st={birth:o.birth,due:parse(o.due)!=null?o.due:'',order:String(o.order)==='2'?'2':'1',done:o.done&&typeof o.done==='object'?{...o.done}:{},sample:o.sample===true,expected:o.expected===true,uid:/^\w{4,20}$/.test(o.uid)?o.uid:st.uid}};
+const read=()=>{try{return JSON.parse(localStorage.getItem(KEY))}catch{return null}};
+const save=()=>{if(st.sample||!inRange(parse(st.birth)))return;try{localStorage.setItem(KEY,JSON.stringify(st))}catch{$('store').textContent='이 브라우저에서는 저장이 막혀 있어 페이지를 닫으면 생일과 체크 기록이 사라집니다.'}};
+const opened=new Set();
+let list=[],lastGood=null,askReset=false;
+
+const dday=n=>n===today?'오늘까지':'D-'+(n-today);
+const TAG={over:'기한 지남',soft:'이달 안에'};
+function row(x,mode){
+  const done=!!st.done[x.id],kind=x.e<today?'over':x.isSoft?'soft':'';
+  const tag=mode==='past'?(done?'완료':'지남'):mode==='next'?(x.s-today)+'일 뒤':TAG[kind]||dday(x.e);
+  const when=mode==='next'?fmt(x.s)+'부터 '+fmt(x.e)+'까지':kind==='soft'?'빨리 신청할수록 이득':fmt(x.e)+(kind==='over'&&mode==='open'?'까지였어요. 이미 했다면 체크하세요.':'까지');
+  return `<li class="${done?'done':''} ${mode==='open'&&kind!=='soft'&&x.e-today<=14?'hot':''}"><label><input type="checkbox" id="k-${x.id}" data-id="${x.id}" aria-label="${x.t} 완료" ${done?'checked':''}></label><h3>${x.t}</h3><div class="dd">${tag}</div><p class="when">${when}</p>
+  <details data-d="${x.id}" ${opened.has(x.id)||kind==='over'&&mode==='open'?'open':''}><summary>자세히</summary><dl>${kind==='over'&&!done&&x.late?`<div><dt>기한이 지났다면</dt><dd>${x.late}</dd></div>`:''}<div><dt>내용</dt><dd>${x.what}</dd></div><div><dt>방법</dt><dd>${x.how}</dd></div><div><dt>출처</dt><dd>${x.src.map(([n,u])=>`<a href="${u}" target="_blank" rel="noopener">${n}</a>`).join(', ')}</dd></div></dl></details></li>`;
+}
+const SHORT={report:'출생신고',parent:'부모급여',child:'아동수당',helper:'산후도우미','helper-use':'산후도우미',insure:'피부양자',spouse:'배우자 휴가',power:'전기요금',both:'육아휴직',first:'첫만남',voucher:'진료비'};
+const short=i=>SHORT[i]||(i[0]==='c'?'검진 ':'구강 ')+i.slice(1)+'차';
+function ruler(b,first){
+  const age=today-b,need=Math.max(age,first?first.e-b:0);
+  const [W,gap]=[[140,10],[800,30.44],[2450,182.6]].find(([w])=>need<=w*.92)||[2450,182.6];
+  const pos=n=>Math.max(0,Math.min(100,(n-b)/W*100)),p=pos(today);
+  $('fill').style.width=p+'%';
+  $('ticks').style.setProperty('--gap',gap/W*100+'%');
+  const el=$('now');el.textContent=age<0?'태어나기 '+(-age)+'일 전':age<=120?'오늘, '+(age+1)+'일째':'오늘';
+  el.style.left=p>60?'auto':p+'%';el.style.right=p>60?(100-p)+'%':'auto';
+  const g=[];
+  list.filter(x=>!x.isSoft&&!st.done[x.id]&&x.e>=today&&x.e-b<=W*.92).sort((a,c)=>a.e-c.e).forEach(x=>{const q=g[g.length-1];q&&pos(x.e)-pos(q[0].e)<20?q.push(x):g.push([x])});
+  $('flags').innerHTML=g.map(q=>`<div class="flag" style="left:${Math.max(10,Math.min(90,pos(q[0].e)))}%"><strong>${D(q[0].e).getUTCMonth()+1}월 ${D(q[0].e).getUTCDate()}일</strong><span>${short(q[0].id)}</span>${q.length>1?`<span>외 ${q.length-1}건</span>`:''}</div>`).join('');
+}
+function draw(){
+  tick();
+  const b=parse(st.birth),good=inRange(b);
+  let due=parse(st.due),note='';
+  // 예정일이 생일과 너무 다르면 오타로 보고 쓰지 않는다
+  if(good&&due!=null&&(due-b>140||b-due>30)){due=null;note=' 출산예정일이 생일과 너무 달라 계산에 쓰지 않았어요.'}
+  const late=st.expected&&good&&b<=today;
+  $('msg').textContent=b==null?'아기 생일을 넣어주세요.':!good?'태어나기 300일 전부터 만 6세까지 계산할 수 있어요. 날짜를 확인해 주세요.':(st.sample?'지금은 예시 날짜예요. 아기 생일로 바꿔보세요.':late?'예정일이 되었거나 지났어요. 태어났다면 실제 생일로 바꿔주세요.':b>today?'예정일 기준으로 계산했어요. 태어나면 실제 생일로 바꿔주세요.':askReset?'생일이 많이 바뀌었어요. 다른 아기라면 완료 체크를 지워주세요.':'')+note;
+  $('ok').hidden=!(good&&(st.sample||late));$('reset').hidden=!(good&&askReset);
+  $('result').hidden=$('ruler').hidden=$('hero').hidden=!good;
+  if(!good){list=[];$('ics').disabled=true;return}
+  const d=D(today),mEnd=Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,0)/DAY;
+  list=items(b,due,st.order==='2').map(x=>({...x,isSoft:!!x.soft&&x.e>mEnd}));
+  // 늦어도 해야 하는 신청(must)은 기한이 지나도 1년 동안 맨 위에 남긴다
+  const over=x=>x.must&&x.e<today&&today-x.e<=365,rep=list[0];
+  // 전기요금 할인은 이달 안이 이득이지만 출생신고보다 앞세우지 않는다
+  const key=x=>x.isSoft?(!st.done.report&&rep.e>=today?Math.max(mEnd,rep.e+.5):mEnd):x.e;
+  const undone=list.filter(x=>!st.done[x.id]),live=undone.filter(x=>x.e>=today||over(x));
+  const open=live.filter(x=>x.s<=today).sort((a,c)=>key(a)-key(c)),next=live.filter(x=>x.s>today).sort((a,c)=>a.s-c.s||a.e-c.e),past=list.filter(x=>!live.includes(x)).sort((a,c)=>c.e-a.e);
+  const put=(id,a,empty)=>{$(id).innerHTML=a.map(x=>row(x,id)).join('')||`<li class="empty" style="display:block">${empty}</li>`;$('n-'+id).textContent=a.length+'건'};
+  $('notice').innerHTML=notice(b,st.order==='2');$('notice').hidden=b<Y27;
+  drawFree(b,due);
+  put('open',open,'지금 급한 일은 없어요.');put('next',next,'남은 일정이 없어요.');put('past',past,'아직 없어요.');
+  const h=open.find(x=>!x.isSoft)||open[0];
+  $('hero').innerHTML=h?h.e<today?`<p>아직 안 했다면 지금 바로</p><b>${h.t}, 기한 지남</b><p>이미 했다면 아래에서 체크하세요.</p>`:`<p>가장 먼저 챙길 일</p><b>${h.t}, <span>${h.isSoft?'이달 안에':dday(h.e)}</span></b><p>${h.isSoft?'빨리 신청할수록 이득입니다.':fmt(h.e)+'까지입니다.'}</p>`:next[0]?`<p>지금 급한 일은 없어요</p><b>다음은 ${next[0].t}</b><p>${fmt(next[0].s)}부터 할 수 있습니다.</p>`:undone.length?'<b>남은 마감이 없어요</b>':'<b>모두 끝냈어요</b>';
+  ruler(b,h&&!h.isSoft&&h.e>=today?h:null);
+  $('ics').disabled=st.sample||!list.some(exportable);
+  if(st.sample)$('icsmsg').textContent='생일을 먼저 넣으면 캘린더 파일을 받을 수 있어요.';
+  else if($('icsmsg').textContent.startsWith('생일을'))$('icsmsg').textContent=ICSMSG;
+}
+const exportable=x=>!x.isSoft&&!st.done[x.id]&&x.e>=today;
+const ICSMSG=$('icsmsg').textContent;
+function ics(){
+  const b=parse(st.birth),z=n=>iso(n).replace(/-/g,''),esc=s=>s.replace(/[\\;,]/g,'\\$&'),stamp=new Date().toISOString().replace(/[-:]|\.\d+/g,''),seq=Math.floor(Date.now()/6e4);
+  // RFC 5545: 한 줄은 75바이트까지, 넘으면 접는다
+  const fold=l=>{let o='',n=0;for(const c of l){const k=new TextEncoder().encode(c).length;if(n+k>73){o+='\r\n ';n=1}o+=c;n+=k}return o};
+  // UID는 생일이 아니라 아이별 번호로 고정해, 다시 가져오면 같은 일정으로 인식되게 한다
+  const ev=(id,n,t,x,al)=>['BEGIN:VEVENT','UID:'+id+'-'+st.uid+'@baby-deadline','DTSTAMP:'+stamp,'LAST-MODIFIED:'+stamp,'SEQUENCE:'+seq,'DTSTART;VALUE=DATE:'+z(n),'DTEND;VALUE=DATE:'+z(n+1),'SUMMARY:'+esc(t),'DESCRIPTION:'+esc(x.what+' '+x.how+' '+x.src[0][1]),'TRANSP:TRANSPARENT',...al.flatMap(a=>['BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+esc(t),'TRIGGER:'+a,'END:VALARM']),'END:VEVENT'];
+  const L=list.filter(exportable).flatMap(x=>[...(x.s>today&&x.s!==b?ev(x.id+'-s',x.s,x.t+' 시작',x,['PT9H']):[]),...ev(x.id+'-e',x.e,x.t+' 마감',x,['-P6DT15H','-PT15H'])]);
+  return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//baby-deadline//KO','CALSCALE:GREGORIAN','X-WR-CALNAME:육아 행정 마감',...L,'END:VCALENDAR'].map(fold).join('\r\n')+'\r\n';
+}
+const syncForm=()=>{$('birth').value=st.birth;$('due').value=st.due;$('order').value=st.order};
+function setBirth(v){
+  const n=parse(v),old=st.birth;
+  if(st.sample&&inRange(n)){st.sample=false;st.done={}}
+  // 출산 전에 넣은 날짜는 예정일로도 기억해, 실제 생일로 바꾼 뒤에도 쓴다
+  if(inRange(n)){const fut=n>today;if(fut&&(!st.due||st.due===old))st.due=v;st.expected=fut;askReset=lastGood!=null&&Math.abs(n-lastGood)>120&&Object.keys(st.done).length>0;lastGood=n}
+  st.birth=v;
+}
+$('form').addEventListener('submit',e=>e.preventDefault());
+$('form').addEventListener('change',e=>{
+  const {id,value}=e.target;tick();
+  if(id==='birth')setBirth(value);
+  else if(id==='due'&&st.sample&&parse(value)>today){st.due='';setBirth(value)}
+  else st[id]=value;
+  save();if(id!=='order')$('due').value=st.due;if(id==='due')$('birth').value=st.birth;draw();
+});
+$('ok').addEventListener('click',()=>{if(st.sample)st.done={};st.sample=st.expected=false;lastGood=parse(st.birth);save();draw();$('birth').focus()});
+const clear=()=>{st={birth:iso(today-20),due:'',order:'1',done:{},sample:true,expected:false,uid:Math.random().toString(36).slice(2,12)};lastGood=null;askReset=false;opened.clear();syncForm();draw()};
+$('wipe').addEventListener('click',()=>{try{localStorage.removeItem(KEY)}catch{}clear();$('birth').focus()});
+$('reset').addEventListener('click',()=>{st.done={};st.uid=Math.random().toString(36).slice(2,12);askReset=false;save();draw();$('birth').focus()});
+document.addEventListener('change',e=>{
+  const i=e.target.dataset?.id;if(!i)return;
+  const ul=e.target.closest('ul'),at=[...ul.querySelectorAll('input')].indexOf(e.target),on=e.target.checked,name=list.find(x=>x.id===i)?.t;
+  const o=read();if(!st.sample&&o?.birth===st.birth&&o.done&&typeof o.done==='object')st.done={...o.done}; // 다른 탭의 체크를 덮지 않는다
+  on?st.done[i]=1:delete st.done[i];
+  save();draw();
+  const rest=ul.querySelectorAll('input');(rest[Math.min(at,rest.length-1)]||$('h-open')).focus({preventScroll:true});
+  $('say').textContent=name+(on?' 완료로 옮겼어요.':' 완료를 취소했어요.');
+});
+document.addEventListener('toggle',e=>{const i=e.target.dataset?.d;if(i)e.target.open?opened.add(i):opened.delete(i)},true);
+addEventListener('storage',e=>{if(e.key!==KEY&&e.key!==null)return;if(!e.newValue)return clear();load(read());lastGood=parse(st.birth);syncForm();draw()});
+// 탭을 켜 둔 채 날짜가 바뀌면 다시 그린다
+const newDay=()=>{const was=today;tick();if(was!==today)draw()};
+setInterval(newDay,6e4);document.addEventListener('visibilitychange',newDay);addEventListener('pageshow',newDay);
+const drawFree=(b,due)=>$('free').innerHTML=FREE(b,due).map(([t,p,u])=>`<li><h3>${t}</h3><p>${p}${u?` <a href="${u}" target="_blank" rel="noopener">출처</a>`:''}</p></li>`).join('');
+
+const start=d=>{load(d);if(!st.sample)lastGood=parse(st.birth);syncForm();draw()};
+start(read());
+
+// 게시된 페이지에서는 downloads 기능으로, 일반 웹에서는 Blob 링크로 저장한다
+let dl=null;
+if(window.claude?.use){$('cal').hidden=true;Promise.resolve().then(()=>window.claude.use('downloads')).then(d=>{if(d){dl=d;$('cal').hidden=false}}).catch(()=>{})}
+$('ics').addEventListener('click',async()=>{
+  draw();if($('ics').disabled)return;
+  const data=ics(),filename='baby-deadlines.ics',say=t=>$('icsmsg').textContent=t;
+  try{
+    if(dl)await dl.save({filename,data});
+    else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/calendar'}));a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1e4)}
+    say('저장한 파일을 캘린더 앱에서 열거나 가져오세요. 구글 캘린더는 컴퓨터에서 설정의 가져오기를 쓰세요. 생일을 바꿔 다시 받았다면 전에 넣은 일정이 남아 있지 않은지 확인하세요.');
+  }catch(e){say(e?.code==='declined'?'저장을 취소했어요.':e?.code==='host_unavailable'?'이 앱에서는 저장할 수 없어요. 브라우저에서 열어 받아주세요.':'저장하지 못했어요. 잠시 뒤 다시 눌러주세요.')}
+});
+}
+</script>
+</body>
+</html>
