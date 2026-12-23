@@ -190,6 +190,7 @@ async function settle() {
     // 끊긴 보드의 사본은 다 옮긴 뒤 지운다
     for (const k of store.keys('g:')) { const s = k.slice(2); if (s !== B?.secret && !pending(s).length) store.del('b:' + s); }
   } finally { settling = false; }
+  if (b === B && !gone && !netFail && !moving && !document.querySelector('dialog[open]') && !$('toast').classList.contains('on')) goNew(b.secret, true);
 }
 function plan() {
   clearTimeout(timer);
@@ -794,9 +795,23 @@ $('copyout').onclick = async () => {
 let stay = !!store.get('inapp');
 $('stay').onclick = () => { stay = true; store.set('inapp', 1); $('outside').hidden = true; boot(); };
 
+/* 예전 주소로 열면 새 주소로 넘긴다. 저장 공간이 주소마다 따로라서 보드 열쇠와 내 이름은 # 뒤에 담아 간다 */
+const NEW = location.hostname === 'gyodae.gyodae.workers.dev' ? 'https://board.gyodae.workers.dev' : '';
+function goNew(secret, known = !!store.get('b:' + secret)) {
+  if (!NEW) return false;
+  // 여기에만 있는 것이 남았으면 다 보낸 뒤에 넘긴다: 못 보낸 기록, 못 끊은 이전 링크, 방금 뜬 약 중복 알림
+  if (store.keys('o:').some(k => !refused.has(k.split(':')[1])) || store.keys('x:').some(k => store.get(k)?.to === secret)) return false;
+  const s = store.get('b:' + secret);
+  if (s?.twice?.some?.(p => s.events?.some(([id, e]) => p.includes(id) && now() - e.at < HOUR))) return false;
+  location.replace(NEW + '/' + (secret ? '#' + secret + (known ? '~' + encodeURIComponent(me) : '') : '')); return true;
+}
+
 async function boot() {
+  let [h, from] = location.hash.slice(1).split('~');
+  const last = lastBoard(), moved = from !== undefined && isSecret(h);
+  if (moved && !me) { try { me = cleanName(decodeURIComponent(from)); if (me) store.set('me', me); } catch {} }
+  if (NEW && inapp && !stay && goNew(isSecret(h) ? h : last)) return;
   if (inapp && !stay) { $('openout').hidden = !kakao; $('outhelp').hidden = kakao; $('outside').hidden = false; return; }
-  const h = location.hash.slice(1), last = lastBoard();
   let secret = isSecret(h) ? h : !h ? last : null, cutLink = false;
   if (last && isSecret(h) && h !== last) {
     // 홈 화면 아이콘이 끊긴 링크를 가리키고 있을 수 있다
@@ -804,9 +819,10 @@ async function boot() {
     // 쓰던 보드를 잃거나 다른 집에 기록하지 않게 먼저 묻는다
     else if (!confirm('이 휴대폰에서 쓰던 보드와 다른 보드예요.\n\n함께 돌보는 사람에게 받은 링크라면 확인을 누르세요. 모르는 보드라면 취소를 누르세요. 취소하면 쓰던 보드를 열어요.')) secret = last;
   }
+  if (goNew(secret)) return;
   if (secret) {
-    const known = !!store.get('b:' + secret);       // 이 휴대폰에서 만들었거나 이미 쓰던 보드
-    await enter(secret); if (cutLink) say('끊긴 이전 링크라서, 쓰고 있는 보드를 열었어요.');
+    const known = moved || !!store.get('b:' + secret);       // 이 휴대폰에서 만들었거나 이미 쓰던 보드
+    await enter(secret); if (cutLink) say('끊긴 이전 링크라서, 쓰고 있는 보드를 열었어요.'); else if (moved) say('주소가 짧게 바뀌었어요. 기록은 그대로예요. 홈 화면 아이콘은 새로 추가해 주세요.');
     if (!me) await askName(!known); return;
   }
   leave(); if (h) $('startmsg').textContent = '링크가 잘렸거나 잘못됐어요. 받은 링크를 처음부터 끝까지 다시 열어주세요.';

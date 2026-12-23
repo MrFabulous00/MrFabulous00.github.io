@@ -3,7 +3,7 @@
 | 폴더 | 서비스 | 주소 | 배포 |
 |---|---|---|---|
 | `jettae` | 제때육아: 육아 행정 마감 달력 | https://mrfabulous00.github.io/jettae/ | `main`에 올리면 GitHub Pages로 자동 배포 |
-| `gyodae` | 부부 교대 보드: 마지막 수유, 기저귀, 잠, 약 | https://gyodae.gyodae.workers.dev | `main`에 올리면 GitHub Actions가 검사한 뒤 Cloudflare로 자동 배포 |
+| `gyodae` | 부부 교대 보드: 마지막 수유, 기저귀, 잠, 약 | https://board.gyodae.workers.dev | `main`에 올리면 GitHub Actions가 검사한 뒤 Cloudflare로 자동 배포 |
 
 이 저장소의 이름을 바꾸면 제때육아 주소가 끊깁니다.
 
@@ -26,7 +26,8 @@ $env:BASE='http://localhost:8787'; npm test           # PowerShell
 
 ```sh
 npx wrangler d1 migrations apply gyodae --remote   # migrations를 바꿨을 때만
-npx wrangler deploy
+npx wrangler deploy                 # 새 주소부터
+npx wrangler deploy --name gyodae   # 옛 주소(gyodae.gyodae.workers.dev). 새 주소로 넘긴다
 ```
 
 Windows에서 폴더 경로가 길면 로컬 저장소가 `internal error`로 실패합니다. 짧은 경로로 옮기거나 두 명령에 `--persist-to <짧은 경로>`를 붙입니다.

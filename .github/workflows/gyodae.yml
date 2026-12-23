@@ -37,18 +37,29 @@ jobs:
           curl -sS -o /dev/null --retry 30 --retry-delay 1 --retry-all-errors http://localhost:8799/ || { cat /tmp/dev.log; exit 1; }
           npm test
       # DB 구조를 바꾼 때는 배포 전에 migration을 따로 적용한다
+      # 옛 주소는 새 주소로 넘기므로, 새 주소가 제대로 열리는 것을 확인한 뒤에 올린다
       - name: Deploy
         run: npx wrangler deploy
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       - name: Check live files
-        run: |
-          for i in $(seq 12); do
+        run: &check |
+          for i in $(seq 36); do
             ok=1
             for f in app.js lib.js style.css; do
-              curl -fsS "https://gyodae.gyodae.workers.dev/$f" | cmp -s - "public/$f" || ok=0
+              curl -fsS "$URL/$f" | cmp -s - "public/$f" || ok=0
             done
             [ $ok = 1 ] && exit 0
             sleep 5
           done
           echo '실제 주소의 파일이 커밋과 다릅니다'; exit 1
+        env:
+          URL: https://board.gyodae.workers.dev
+      - name: Deploy old address
+        run: npx wrangler deploy --name gyodae
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      - name: Check old address
+        run: *check
+        env:
+          URL: https://gyodae.gyodae.workers.dev

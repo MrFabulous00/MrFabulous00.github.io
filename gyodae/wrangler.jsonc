@@ -1,6 +1,7 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "gyodae",
+  // 주소의 앞부분이 된다. 예전 이름 gyodae로도 올려서 옛 링크를 새 주소로 넘긴다
+  "name": "board",
   "main": "src/worker.js",
   "workers_dev": true,
   "preview_urls": false,
