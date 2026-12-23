@@ -3,7 +3,7 @@ name: Deploy gyodae to Cloudflare
 on:
   push:
     branches: [main]
-    paths: ['gyodae/public/**', 'gyodae/src/**', 'gyodae/wrangler.jsonc', 'gyodae/package-lock.json']
+    paths: ['gyodae/public/**', 'gyodae/src/**', 'gyodae/wrangler.jsonc', 'gyodae/package-lock.json', '.github/workflows/gyodae.yml']
   workflow_dispatch:
 
 permissions:
