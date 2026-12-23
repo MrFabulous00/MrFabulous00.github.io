@@ -22,6 +22,7 @@ test('아는 모양의 기록만 남긴다', () => {
   assert.deepEqual(['less', 'more', undefined].map(amt => detail({ k: 'diaper', v: 'poo', amt })), ['적게', '많게', '']);
   assert.deepEqual(clean({ k: 'kid', at: 5, i: 2, name: ' 서안 ', ml: 120, x: 1 }), { k: 'kid', at: 5, i: 2, name: '서안', ml: 120 });
   assert.deepEqual(clean({ k: 'kid', at: 5, i: 1, name: '', ml: 501 }), { k: 'kid', at: 5, i: 1 }); assert.equal(clean({ k: 'kid', at: 5, i: 0 }), null);
+  assert.deepEqual(['F', 'M', 'x', undefined].map(sex => clean({ k: 'kid', at: 5, i: 1, sex }).sex), ['F', 'M', undefined, undefined]); assert.equal('sex' in clean({ k: 'kid', at: 5, i: 1, sex: 'x' }), false);
   assert.equal(clean({ k: 'sleep', at: 5, c: 2 }).c, 2); assert.equal('c' in clean({ k: 'sleep', at: 5, c: 1 }), false); assert.equal('c' in clean({ k: 'sleep', at: 5, c: '2' }), false);
 });
 test('약 이름', () => {

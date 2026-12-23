@@ -7,7 +7,7 @@ for(let i=0;i<16;i++)E.push({k:'feed',at:n-(2.23+i*2.9)*h,by:w[i%2],v:i%3?'formu
 for(let i=0;i<14;i++)E.push({k:'diaper',at:n-(.7+i*3.1)*h,by:w[(i+1)%2],v:i%4==1?'poo':'pee'});
 for(let i=0;i<12;i++)E.push({k:'sleep',at:n-(1.35+i*3.6)*h,by:w[i%2],...(i?{end:n-(1.35+i*3.6-1.9)*h}:{})});
 E.push({k:'med',at:n-5.1*h,by:'아빠',name:'해열제'},{k:'med',at:n-20*h,by:'엄마',name:'비타민D'});
-kids.forEach((name,i)=>E.push({k:'kid',i:i+1,name,at:n,...(i<2&&kids.length>1?{ml:[120,90][i]}:{})}));if(kids.length>1)for(const e of E.filter(e=>e.k!=='kid')){const c=E.indexOf(e)%kids.length+1;e.c=c}
+kids.forEach((name,i)=>E.push({k:'kid',i:i+1,name,at:n,...(i<2?{sex:kids.length>1?'FM'[i]:'F'}:{}),...(i<2&&kids.length>1?{ml:[120,90][i]}:{})}));if(kids.length>1)for(const e of E.filter(e=>e.k!=='kid')){const c=E.indexOf(e)%kids.length+1;e.c=c}
 const items=await Promise.all(E.map(async e=>{const id=L.randomId();return{id,at:Math.trunc(e.at),data:await L.seal(k.key,id,L.clean(e))}}));
 const q=await fetch('/api/events',{method:'POST',headers:H,body:JSON.stringify({items})});if(!q.ok)throw Error('push '+q.status);return s},kids);
 const S1=await seed(['지안']),S2=await seed(['지안','서안']),S3=await seed(['가나다라마바사아자차','서안','은하수별빛']);

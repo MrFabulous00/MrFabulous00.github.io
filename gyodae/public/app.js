@@ -8,7 +8,7 @@ const slot = e => e.k === 'diaper' ? e.v : e.k;       // 화면에서는 소변�
 const icon = k => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), u = document.createElementNS(s.namespaceURI, 'use'); s.setAttribute('class', 'ic'); s.setAttribute('aria-hidden', 'true'); u.setAttribute('href', '#i-' + k); s.append(u); return s; };
 const ORD = ['첫째', '둘째', '셋째', '넷째'];
 const WINDOW = 12 * HOUR, STALE = 90000;
-const VER = 2;                // 기록의 모양이 바뀌면 worker.js와 함께 올린다. 예전 화면이 받아 둔 사본은 처음부터 다시 받는다
+const VER = 3;                // 기록의 모양이 바뀌면 worker.js와 함께 올린다. 예전 화면이 받아 둔 사본은 처음부터 다시 받는다
 
 /* ---- 이 휴대폰에 저장 ---- */
 const store = {
@@ -232,12 +232,12 @@ function readKids() {
   const m = new Map();
   for (const [id, e] of [...B.events].filter(([, e]) => e.k === 'kid').sort((a, b) => a[1].at - b[1].at || (a[0] < b[0] ? -1 : 1))) {
     const k = m.get(e.i) ?? { i: e.i, ids: [] };
-    k.ids.push(id); if (e.name) k.name = e.name; if (e.ml) k.ml = e.ml; m.set(e.i, k);
+    k.ids.push(id); if (e.name) k.name = e.name; if (e.sex) k.sex = e.sex; if (e.ml) k.ml = e.ml; m.set(e.i, k);
   }
   for (const i of m.keys()) B.used.add(i);
   K = m.size ? [...m.values()].sort((a, b) => a.i - b.i) : [{ i: 1, ids: [] }];
 }
-const kidItems = k => [[k.ids.at(-1) ?? randomId(), clean({ k: 'kid', at: now(), i: k.i, name: k.name, ml: k.ml })], ...k.ids.slice(0, -1).map(id => [id, null])];
+const kidItems = k => [[k.ids.at(-1) ?? randomId(), clean({ k: 'kid', at: now(), i: k.i, name: k.name, sex: k.sex, ml: k.ml })], ...k.ids.slice(0, -1).map(id => [id, null])];
 function tidy() {
   // 아이 정보는 계속 필요하므로 30일 자동 삭제에 걸리지 않게 일주일마다 새로 고친다
   const old = [...B.events].filter(([, e]) => e.k === 'kid' && now() - e.at > 7 * 24 * HOUR).map(([id, e]) => [id, { ...e, at: now() }]);
@@ -293,7 +293,7 @@ function paintRow(row, k, last, t, full) {
 }
 function paintSleep(row, last, t, i) {
   const e = last?.[1], open = !!e && !e.end, n = nameOf(i);
-  row.classList.toggle('night', open);
+  row.classList.toggle('night', open); row.dataset.sex = kid(i)?.sex ?? '';
   row.querySelector('.name').replaceChildren(...n ? [el('b', {}, n), ' '] : [], el('span', {}, !e ? '잠' : open ? '자는 중' : '깨어 있어요'));
   setAgo(row, e ? span(t - (e.end ?? e.at)) + '째' : nothing(), !e);
   const m = row.querySelector('.meta'); if (m) m.textContent = !e ? '' : [when(e.end ?? e.at, t) + (open ? '부터' : '에 깸'), open ? e.by : detail(e)].filter(Boolean).join(', ');
@@ -666,13 +666,16 @@ function paintKidRows(focus) {
   $('kidrows').replaceChildren(...rows.map((r, n) => {
     const i = el('input', { value: r.name ?? '', maxLength: 10, autocomplete: 'off', enterKeyHint: 'done', oninput() { r.name = i.value; $('kidrows').querySelectorAll('input').forEach(x => x.setCustomValidity('')); } });
     const off = rows.length > 1 && el('button', { type: 'button', className: 'ghost', ariaLabel: (cleanName(r.name) || ORD[n]) + ' 빼기', onclick() { rows.splice(n, 1); paintKidRows(0); } }, '빼기');
-    return el('div', { className: 'kidrow' }, el('label', { className: 'field' }, rows.length > 1 ? ORD[n] + ' 이름' : '이름', i), off || null);
+    const who = rows.length > 1 ? ORD[n] + ' ' : '', sex = el('div', { className: 'pick', role: 'group', ariaLabel: who + '성별' }, ...[['F', '여아', 'girl'], ['M', '남아', 'boy'], [undefined, '안 고름']].map(([v, t, pic]) => {
+      const b = el('button', { type: 'button', ariaPressed: String(r.sex === v), onclick() { r.sex = v; for (const x of sex.children) x.ariaPressed = String(x === b); } }, pic ? icon(pic) : null, el('span', {}, t)); return b;
+    }));
+    return el('div', { className: 'kidrow' }, el('label', { className: 'field' }, who + '이름', i), off || null, sex);
   }));
   $('addkid').hidden = rows.length >= ORD.length;
   if (focus !== undefined) $('kidrows').querySelectorAll('input')[focus].focus();
 }
 let kidsWas = [];             // 창을 열었을 때의 아이들. 그사이 상대방이 바꾼 것과 내가 바꾼 것을 가른다
-const kidList = () => K.map(k => ({ i: k.i, name: k.name ?? '' }));
+const kidList = () => K.map(k => ({ i: k.i, name: k.name ?? '', sex: k.sex ?? '' }));
 const askKids = () => new Promise(done => { if (cutOff()) return done(); resync().then(plan); kidsWas = kidList(); rows = K.map(k => ({ ...k })); $('kidmsg').hidden = true; paintKidRows(); $('kids').showModal(); $('kids').onclose = done; });
 $('addkid').onclick = () => { rows.push({ ids: [] }); paintKidRows(rows.length - 1); };
 $('kids').querySelector('form').onsubmit = e => {
@@ -680,7 +683,7 @@ $('kids').querySelector('form').onsubmit = e => {
   const seen = kidList();
   if (JSON.stringify(seen) !== JSON.stringify(kidsWas)) {
     const was = i => kidsWas.find(k => k.i === i), mine = i => rows.find(r => r.i === i);
-    rows = [...K.filter(k => !was(k.i) || mine(k.i)).map(k => ({ ...k, name: mine(k.i) && cleanName(mine(k.i).name) !== was(k.i)?.name ? mine(k.i).name : k.name })), ...rows.filter(r => !r.i)].slice(0, ORD.length);
+    rows = [...K.filter(k => !was(k.i) || mine(k.i)).map(k => ({ ...k, name: mine(k.i) && cleanName(mine(k.i).name) !== was(k.i)?.name ? mine(k.i).name : k.name, sex: mine(k.i) && (mine(k.i).sex ?? '') !== was(k.i)?.sex ? mine(k.i).sex : k.sex })), ...rows.filter(r => !r.i)].slice(0, ORD.length);
     kidsWas = seen; $('kidmsg').hidden = false; return paintKidRows();
   }
   $('kidmsg').hidden = true;
@@ -693,7 +696,7 @@ $('kids').querySelector('form').onsubmit = e => {
     // 뺀 아이의 번호는 되도록 다시 쓰지 않는다. 늦게 온 기록이 새 아이의 것이 된다
     if (!r.i) { r.i = nums.find(i => !used.has(i) && !B.used.has(i)) ?? nums.find(i => !used.has(i)); used.add(r.i); }
     const was = kid(r.i); r.name = names[n]; r.ids = was?.ids ?? []; r.ml = was?.ml;
-    if (r.i && ((was?.name ?? '') !== r.name || !r.ids.length && rows.length > 1)) out.push(...kidItems(r));
+    if (r.i && ((was?.name ?? '') !== r.name || was?.sex !== r.sex || !r.ids.length && rows.length > 1)) out.push(...kidItems(r));
   });
   const back = [...gonek.flatMap(k => k.ids), ...lost.map(x => x[0])].map(id => B.events.get(id));
   out.push(...gonek.flatMap(k => k.ids).map(id => [id, null]), ...lost.map(([id]) => [id, null]));
@@ -703,7 +706,7 @@ $('kids').querySelector('form').onsubmit = e => {
 $('setkids').onclick = () => { $('settings').close(); askKids(); };
 $('name').onclick = askKids;
 $('namelater').onclick = () => { store.set('noname', 1); paint(); $('menu').focus(); };
-$('menu').onclick = () => { paintMl(); $('kidnames').textContent = (K.map(k => nameOf(k.i)).filter(Boolean).join(', ') || '아직 없어요') + (K.length > 1 ? '' : '. 쌍둥이도 함께 쓸 수 있어요'); $('myname').textContent = me ? '지금은 ' + me : '아직 없어요'; $('settings').showModal(); };
+$('menu').onclick = () => { paintMl(); $('kidnames').textContent = (K.map(k => [nameOf(k.i), { F: '여아', M: '남아' }[k.sex]].filter(Boolean).join(' ')).filter(Boolean).join(', ') || '아직 없어요') + (K.length > 1 ? '' : '. 쌍둥이도 함께 쓸 수 있어요'); $('myname').textContent = me ? '지금은 ' + me : '아직 없어요'; $('settings').showModal(); };
 $('rename').onclick = () => { $('settings').close(); askName(); };
 
 /* 우리 집 보드의 열쇠와 서비스 주소를 헷갈려 보내지 않게 누구에게 보내는지부터 고른다 */

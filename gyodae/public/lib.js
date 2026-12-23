@@ -48,8 +48,8 @@ export const medKey = s => s.replace(/\s/g, '').toLowerCase();   // 띄어쓰기
 export function clean(x) {
   const at = time(x?.at);
   if (!at || !['feed', 'diaper', 'med', 'sleep', 'kid'].includes(x.k)) return null;
-  // 아이 정보: 번호, 이름, 기본 수유량
-  if (x.k === 'kid') return isKid(x.i) ? { k: 'kid', at, i: x.i, ...cleanName(x.name) && { name: cleanName(x.name) }, ...isAmount(x.ml) && { ml: x.ml } } : null;
+  // 아이 정보: 번호, 이름, 성별(F, M), 기본 수유량
+  if (x.k === 'kid') return isKid(x.i) ? { k: 'kid', at, i: x.i, ...cleanName(x.name) && { name: cleanName(x.name) }, ...['F', 'M'].includes(x.sex) && { sex: x.sex }, ...isAmount(x.ml) && { ml: x.ml } } : null;
   const ev = { k: x.k, at, by: cleanName(x.by) };
   if (isKid(x.c) && x.c > 1) ev.c = x.c;     // 누구의 기록인지. 없으면 첫 번째 아이
   if (x.k === 'feed') {

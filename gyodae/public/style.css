@@ -31,7 +31,7 @@ header{display:flex;align-items:center;gap:10px;min-height:52px}header h1{font-s
 #state{margin-left:auto;font-size:14px;text-align:right}#menu{background:none;padding:0 0 0 6px;min-width:44px;text-decoration:underline;text-underline-offset:4px}
 #sleep{display:grid;grid-template-columns:104px minmax(0,1fr);grid-template-rows:auto auto 1fr;column-gap:16px;width:100%;height:112px;padding:2px 0 0;background:none;border-radius:0;text-align:left;opacity:1}
 #sleep>svg{grid-area:1/1/4/2;align-self:end;justify-self:center;width:100px;height:100px}#sleep .asleep{display:none;transform:rotate(-14deg)}#sleep.night .asleep{display:block}#sleep.night .awake{display:none}
-#sleep .suit,.card .suit{fill:#8fbfa8}#sleep .name{display:flex;gap:6px;font-size:18px;line-height:24px;padding-top:6px;white-space:nowrap;font-weight:600}.name b{font-weight:800;overflow:hidden;text-overflow:ellipsis}#sleep .ago{font-size:18px;line-height:42px}#sleep .ago b{font-size:36px}#sleep .meta{color:inherit}
+.suit{fill:#8fbfa8}.wrap{fill:#fff}.h-girl,.h-boy{display:none}[data-sex=F] .suit{fill:#f2a898}[data-sex=M] .suit{fill:#86abdf}[data-sex=F] .wrap{fill:#ffe1da}[data-sex=M] .wrap{fill:#dce8fb}[data-sex=F] .h-girl,[data-sex=M] .h-boy{display:inline}[data-sex=F] .h-none,[data-sex=M] .h-none{display:none}#sleep .name{display:flex;gap:6px;font-size:18px;line-height:24px;padding-top:6px;white-space:nowrap;font-weight:600}.name b{font-weight:800;overflow:hidden;text-overflow:ellipsis}#sleep .ago{font-size:18px;line-height:42px}#sleep .ago b{font-size:36px}#sleep .meta{color:inherit}
 #warn{background:var(--alert);color:var(--alertink);border-radius:12px;padding:12px 14px;margin-top:12px;font-weight:600;white-space:pre-line}
 #invite,#naming{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding-top:12px}#invite p,#naming p{flex:1 0 100%;color:var(--soft);font-size:15px}
 
@@ -89,7 +89,7 @@ fieldset{border:0;margin:0;padding:0;min-width:0}legend{font-size:15px;font-weig
 .chips input{position:absolute;opacity:0;width:1px;height:1px}.chips label:has(:checked){background:var(--ink);color:var(--bg)}.chips label:has(:focus-visible){outline:3px solid var(--mark);outline-offset:2px}
 #kidmsg{padding:12px 14px;border-radius:12px;background:var(--alert);color:var(--alertink);font-weight:600}
 #joined{padding:12px 14px;font-weight:600;border-radius:14px;background:var(--bg);border:1px solid var(--line)}
-.kidrow{display:flex;align-items:end;gap:4px}.kidrow .field{flex:1}.kidrow .ghost{min-height:52px;padding:0 10px}#kidrows{display:grid;gap:12px}#addkid{min-height:48px}
+.kidrow{display:flex;flex-wrap:wrap;align-items:end;gap:8px 4px}.kidrow .pick{flex:1 0 100%}.kidrow .pick button{flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:6px;min-height:52px}.kidrow .ic{width:34px;height:34px}.kidrow .field{flex:1}.kidrow .ghost{min-height:52px;padding:0 10px}#kidrows{display:grid;gap:12px}#addkid{min-height:48px}
 #medwho{display:grid;gap:6px}#medwho p{font-size:15px;font-weight:600;color:var(--soft)}#medwho.bad p{color:var(--med);font-weight:800}#medlist span span{display:block;text-align:right}
 .check{display:flex;align-items:center;gap:12px;min-height:48px;font-weight:600;cursor:pointer}.check input{flex:none;width:24px;height:24px;margin:0;accent-color:var(--ink)}#ask-no{flex:1 0 100%;min-height:52px}
 .line{display:grid;gap:2px;text-align:left;width:100%;padding:12px 0;background:none;border-radius:0;border-bottom:1px solid var(--line)}.line b{font-size:17px}.line span{font-size:14px;font-weight:400;color:var(--soft)}

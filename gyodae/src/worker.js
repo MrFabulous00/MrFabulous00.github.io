@@ -1,4 +1,4 @@
-const VER = 2;                 // public/app.js의 VER와 같게 둔다. 예전 화면이 열려 있으면 다시 열라고 알린다
+const VER = 3;                 // public/app.js의 VER와 같게 둔다. 예전 화면이 열려 있으면 다시 열라고 알린다
 const DAY = 86400000;
 const KEEP = 30 * DAY;         // 기록 보관 기간
 const IDLE = 90 * DAY;         // 아무도 열지 않은 보드를 지우는 기간
