@@ -3,9 +3,14 @@
 | 폴더 | 서비스 | 주소 | 배포 |
 |---|---|---|---|
 | `jettae` | 제때육아: 육아 행정 마감 달력 | https://mrfabulous00.github.io/jettae/ | `main`에 올리면 GitHub Pages로 자동 배포 |
+| `yongpum` | 제때용품: 아기용품 시기표 | https://mrfabulous00.github.io/yongpum/ | `main`에 올리면 GitHub Pages로 자동 배포 |
 | `gyodae` | 부부 교대 보드: 마지막 수유, 기저귀, 잠, 약 | https://board.gyodae.workers.dev | `main`에 올리면 GitHub Actions가 검사한 뒤 Cloudflare로 자동 배포 |
 
-이 저장소의 이름을 바꾸면 제때육아 주소가 끊깁니다.
+이 저장소의 이름을 바꾸면 제때육아와 제때용품 주소가 끊깁니다.
+
+## yongpum
+
+용품 시기와 안내는 `yongpum/index.html`의 `ITEMS`에 있습니다. 고친 뒤 `node tests/yongpum.cjs`로 검사합니다(Playwright 필요).
 
 ## gyodae
 

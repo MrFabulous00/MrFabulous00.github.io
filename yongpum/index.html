@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#d3e6d6" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#1d2f29" media="(prefers-color-scheme:dark)">
+<meta name="description" content="아기 생일만 넣으면 지금 준비할 용품과 이제 정리할 용품을 알려 드려요.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="제때용품">
+<meta property="og:description" content="아기 생일만 넣으면 지금 준비할 용품과 이제 정리할 용품을 알려 드려요.">
+<meta property="og:url" content="https://mrfabulous00.github.io/yongpum/">
+<meta property="og:image" content="https://mrfabulous00.github.io/yongpum/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<title>제때용품 - 아기용품 시기표</title>
+<style>
+:root{color-scheme:light dark;--sun:#d3e6d6;--sunink:#16302a;--bg:#fff;--ink:#16302a;--soft:#4c625a;--line:#dbe6de;--rail:#edf4ee;--bar:#a9c9b5;--on:#2f6b55;--red:#c0321f;--btn:#dcebdf}
+@media(prefers-color-scheme:dark){:root{--sun:#1d2f29;--sunink:#dcefe2;--bg:#121a17;--ink:#dcefe2;--soft:#a4b9b0;--line:#2b3933;--rail:#1c2723;--bar:#3f6555;--on:#86c5a8;--red:#ff8674;--btn:#294238}}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;overflow-x:hidden;word-break:keep-all;overflow-wrap:anywhere}
+.band{padding-left:max(5vw,16px,env(safe-area-inset-left));padding-right:max(5vw,16px,env(safe-area-inset-right))}
+.band>*{max-width:1080px;margin-left:auto;margin-right:auto}
+h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}
+a{color:inherit;text-underline-offset:3px}
+button,input,select{font:inherit;color:inherit}
+button,summary,label,input,select{touch-action:manipulation}
+button{min-height:44px;padding:8px 16px;border:0;border-radius:10px;font-weight:700;line-height:1.2;background:var(--btn);cursor:pointer}
+button.main{background:var(--ink);color:var(--bg)}button.link{background:none;padding:0 4px;font-weight:600;text-decoration:underline;text-underline-offset:4px}
+:focus-visible{outline:3px solid #2467d6;outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+header{background:var(--sun);color:var(--sunink);padding-top:calc(12px + env(safe-area-inset-top))}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:48px}
+h1{font-size:20px;font-weight:800;line-height:1.3}h1 small{display:block;font-size:14px;font-weight:500}
+form{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;padding-top:10px}
+form label{display:grid;gap:4px;font-size:14px;font-weight:600;flex:1 1 140px;max-width:260px}
+form input,form select{width:100%;height:48px;padding:0 12px;border:2px solid var(--sunink);border-radius:8px;background:#fff;color:#16302a;font-weight:600;color-scheme:light}
+form button.main,header button.main{background:var(--sunink);color:var(--sun);min-height:48px}
+#msg{font-size:14px;padding-top:8px}#msg:empty{display:none}.act{display:flex;flex-wrap:wrap;gap:8px}.act button{margin-top:8px}
+#hero{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding-top:14px;border-bottom:3px solid var(--sunink)}
+#age{padding-bottom:18px}#age b{display:block;font-size:clamp(38px,12vw,72px);font-weight:900;letter-spacing:-.05em;line-height:1.08;font-variant-numeric:tabular-nums}
+#age b i{font-style:normal;white-space:nowrap}
+#baby{display:flex;flex:none;margin-bottom:-3px}#baby svg{display:block;width:clamp(64px,19vw,104px);height:auto}#baby svg+svg{margin-left:-22px}
+main{padding-top:24px;padding-bottom:40px}
+section+section{margin-top:36px}
+h2{font-size:22px;font-weight:800;line-height:1.3}h2 small{font-size:16px;font-weight:600;color:var(--soft);margin-left:6px}
+.sub{color:var(--soft);font-size:15px}
+.grp{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;min-height:44px;font-size:15px;font-weight:700;color:var(--soft)}
+.grp h3{font-size:15px}.grp button{color:var(--ink);font-size:15px;flex:none}
+li.it{border-top:1px solid var(--line);padding:4px 0 14px}li.lo{padding-bottom:4px}li.lo .btns{margin:0 0 10px}
+li.it summary{cursor:pointer;list-style:none;padding:10px 0 8px;display:grid;grid-template-columns:minmax(0,1fr) auto 14px;gap:0 10px;align-items:start}
+summary::-webkit-details-marker{display:none}
+li.it summary::after,.fold>summary::after{content:"";width:8px;height:8px;border:solid var(--soft);border-width:0 2px 2px 0;transform:rotate(45deg);margin-top:7px}
+li.it summary::after{grid-area:1/3}details[open]>summary::after{transform:translateY(4px) rotate(225deg)!important}
+.nm{font-size:18px;font-weight:800;line-height:1.35}.nm em{font-style:normal;font-size:14px;color:var(--red);margin-left:6px;white-space:nowrap}
+.how{font-size:14px;font-weight:700;color:var(--on);line-height:24px;white-space:nowrap}
+.when{grid-column:1/3;font-size:14px;color:var(--soft);line-height:1.45}
+.nm{grid-area:1/1}.how{grid-area:1/2}.rail{grid-column:1/-1;position:relative;height:10px;margin-top:8px;border-radius:5px;background:var(--rail)}
+.rail i{position:absolute;top:0;bottom:0;border-radius:5px;background:var(--bar)}.rail i.on{background:var(--on)}
+.rail b{position:absolute;top:-4px;bottom:-4px;width:3px;margin-left:-1.5px;border-radius:2px;background:var(--red)}
+.axis{position:relative;height:20px;margin-top:8px;font-size:13px;line-height:20px;color:var(--soft)}.axis span{position:absolute;transform:translateX(-50%);white-space:nowrap}.axis span:first-child{transform:none}.axis span:last-child{transform:translateX(-100%)}
+.stop{margin-top:2px;font-size:15px}.stop b{color:var(--red)}
+dl{margin:4px 0 12px;display:grid;gap:8px;max-width:66ch;font-size:15px}dt{font-size:14px;font-weight:800}dd{margin:0}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.btns button{font-size:15px}
+.empty{padding:14px 0;color:var(--soft)}
+.fold{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.fold>summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:12px;min-height:56px;align-items:center;font-size:17px;font-weight:800}.fold>summary::after{margin:0 3px 4px}
+.fold+.fold{border-top:0}
+.no li{border-top:1px solid var(--line);padding:12px 0}.no h3{font-size:17px}.no p{font-size:15px;max-width:66ch}
+footer{background:var(--sun);color:var(--sunink);font-size:15px;padding-top:28px;padding-bottom:calc(36px + env(safe-area-inset-bottom))}footer p{max-width:1080px}footer p+p{margin-top:8px}footer button{background:none;border:2px solid var(--sunink);margin-top:6px}
+#toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:8px;width:max-content;max-width:calc(100vw - 32px);padding:6px 8px 6px 18px;border-radius:12px;background:var(--ink);color:var(--bg);font-size:15px;box-shadow:0 6px 24px rgba(0,0,0,.25);z-index:9}#toast button{background:none;color:inherit;text-decoration:underline;text-underline-offset:4px;flex:none}
+@media(min-width:720px){#hero{padding-top:20px}h1{font-size:22px}.btns{margin-top:4px}}
+@media(min-width:960px){.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 64px;align-items:start}.cols>div+div>section:first-child{margin-top:0}}
+@media(max-width:959px){.cols>div+div{margin-top:36px}}
+@media(hover:hover){button:hover{opacity:.86}li.it summary:hover .nm{text-decoration:underline;text-underline-offset:4px}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="bar"><h1>제때용품<small>아기용품 시기표</small></h1><button type="button" class="link" id="edit" hidden></button></div>
+  <form id="form">
+    <label>생일 (출산 전이면 예정일)<input type="date" id="birth" required></label>
+    <label>출산예정일 (선택)<input type="date" id="due"></label>
+    <label>아기 수<select id="n"><option value="1">한 명</option><option value="2">쌍둥이</option><option value="3">세쌍둥이 이상</option></select></label>
+    <button class="main" id="ok">이 날짜로 보기</button>
+  </form>
+  <p id="msg" role="status"></p>
+  <p class="act"><button type="button" id="take" hidden>제때육아에 넣은 생일 가져오기</button></p>
+  <div id="hero"><div id="age"></div><div id="baby" aria-hidden="true"></div></div>
+</header>
+<main class="band" id="main">
+  <p id="say" role="status" class="sr"></p>
+  <div class="cols"><div>
+    <section aria-labelledby="h-prep"><h2 id="h-prep" tabindex="-1">준비할 것<small></small></h2><div id="prep"></div></section>
+  </div><div>
+    <section id="s-tidy" aria-labelledby="h-tidy"><h2 id="h-tidy" tabindex="-1">정리할 것<small></small></h2><p class="sub">쓸 시기가 끝나 가요. 물려주거나 되팔 때를 놓치지 마세요.</p><ul id="tidy"></ul></section>
+    <section id="s-using" aria-labelledby="h-using"><h2 id="h-using" tabindex="-1">쓰는 중<small></small></h2><ul id="using"></ul></section>
+    <section aria-labelledby="h-next"><h2 id="h-next" tabindex="-1">다음에 필요한 것<small></small></h2><ul id="next"></ul></section>
+    <section><details class="fold" data-d="no"><summary>안 사도 되는 것</summary><ul class="no" id="no"></ul></details>
+    <details class="fold" data-d="done"><summary id="h-done" tabindex="0">끝난 것</summary><ul id="done"></ul></details></section>
+  </div></div>
+</main>
+<footer class="band">
+  <p><strong>시기는 참고용입니다.</strong> 아기마다 크는 속도가 달라요. 제품 설명서의 키, 몸무게, 월령 한도가 이 표보다 먼저입니다. 건강이나 발달이 걱정되면 소아청소년과에 물어보세요.</p>
+  <p>안전 내용은 2026년 12월 23일에 확인했고 항목마다 출처를 적었습니다. 출처가 없는 항목의 시기는 흔히 쓰는 때로 잡은 값입니다.</p>
+  <p>사거나 물려받기 전에 <a href="https://www.safetykorea.kr/" target="_blank" rel="noopener">제품안전정보센터</a>에서 KC 인증과 리콜을 확인하세요.</p>
+  <p id="store">입력한 날짜와 체크한 내용은 이 브라우저에만 저장하고 다른 곳으로 보내지 않습니다. 광고나 제휴 링크는 없습니다.</p>
+  <p><button type="button" id="wipe">저장된 기록 지우기</button></p>
+</footer>
+<div id="toast" hidden><span></span><button type="button">되돌리기</button></div>
+<script>
+{
+const $=i=>document.getElementById(i),DAY=864e5,KEY='yongpum-v1',END=36;
+// 날짜는 모두 "UTC 자정 기준 일수"로 다뤄 시간대 오차를 피한다
+const D=n=>new Date(n*DAY),iso=n=>D(n).toISOString().slice(0,10);
+const parse=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s||'');if(!m)return null;const n=Date.UTC(+m[1],m[2]-1,+m[3])/DAY;return iso(n)===s?n:null};
+let now,today;
+const tick=()=>{now=new Date();today=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/DAY};tick();
+const addM=(n,m)=>{const d=D(n),y=d.getUTCFullYear(),k=d.getUTCMonth()+m,last=new Date(Date.UTC(y,k+1,0)).getUTCDate();return Date.UTC(y,k,Math.min(d.getUTCDate(),last))/DAY};
+const md=n=>(D(n).getUTCFullYear()===now.getFullYear()?'':D(n).getUTCFullYear()+'년 ')+(D(n).getUTCMonth()+1)+'월 '+D(n).getUTCDate()+'일';
+const ym=n=>(D(n).getUTCFullYear()===now.getFullYear()?'':D(n).getUTCFullYear()+'년 ')+(D(n).getUTCMonth()+1)+'월';
+
+const A='https://www.healthychildren.org/English/';
+const SLEEP=['미국소아과학회 안전한 수면',A+'ages-stages/baby/sleep/Pages/a-parents-guide-to-safe-sleep.aspx'],
+ SWAD=['미국소아과학회 속싸개',A+'ages-stages/baby/diapers-clothing/pages/swaddling-is-it-safe.aspx'],
+ CRIB=['미국소아과학회 침대 고르기',A+'ages-stages/prenatal/decisions-to-make/Pages/Choosing-a-Crib.aspx'],
+ SEAT=['미국소아과학회 카시트',A+'safety-prevention/on-the-go/Pages/Car-Safety-Seats-Information-for-Families.aspx'],
+ LAW=['찾기쉬운 생활법령 유아보호용 장구','https://www.easylaw.go.kr/CSA/template/hwp/csm/684/1-2-2-13/parsed/content.view.html'],
+ KCA=['한국소비자원 조사 보도(YTN)','https://www.ytn.co.kr/_ln/0102_202408271237176960'],
+ CUP=['미국소아과학회 젖병 떼기',A+'ages-stages/baby/feeding-nutrition/Pages/Discontinuing-the-Bottle.aspx'],
+ SOLID=['미국소아과학회 이유식 시작',A+'ages-stages/baby/feeding-nutrition/Pages/Starting-Solid-Foods.aspx'],
+ CHAIR=['미국소아과학회 아기 식탁의자',A+'safety-prevention/at-home/Pages/High-Chair-Safety-Tips.aspx'],
+ WALK=['미국소아과학회 보행기',A+'safety-prevention/at-home/Pages/Baby-Walkers-A-Dangerous-Choice.aspx'],
+ CARRY=['미국소아과학회 아기띠와 슬링',A+'safety-prevention/on-the-go/Pages/Baby-Carriers.aspx'],
+ TABLE=['미국소아과학회 기저귀 갈이대',A+'safety-prevention/at-home/Pages/Changing-Table-Safety.aspx'],
+ POTTY=['미국소아과학회 배변 훈련 시기',A+'ages-stages/toddler/toilet-training/Pages/The-Right-Age-to-Toilet-Train.aspx'],
+ HOME=['질병관리청 가정 내 아동안전','https://health.kdca.go.kr/healthinfo/biz/health/gnrlzHealthInfo/gnrlzHealthInfo/gnrlzHealthInfoView.do?cntnts_sn=5481'],
+ GATE=['미국소아과학회 집 안 안전',A+'safety-prevention/at-home/Pages/Home-Safety-Heres-How.aspx'],
+ ROOM=['미국소아과학회 아기방 안전',A+'safety-prevention/at-home/Pages/Make-Babys-Room-Safe.aspx'],
+ TOY=['서울시 장난감도서관 안내(2024년)','https://news.seoul.go.kr/welfare/archives/559520'];
+const RENT='장난감도서관이나 육아종합지원센터에서 빌릴 수 있는지 먼저 알아보세요. 비용과 조건은 지역마다 다릅니다.';
+// s, e: 쓰는 개월 수(e가 없으면 이 표가 끝날 때까지). lead: 며칠 전부터 준비할지. dev: 발달에 맞추므로 일찍 태어난 아기는 예정일로 센다
+// each: 아기 수만큼 필요. stop: 날짜보다 먼저 봐야 할, 그만 쓸 신호
+const ITEMS=[
+ {id:'seat',t:'카시트',must:1,s:0,lead:60,each:1,h:'사기',
+  pick:'퇴원하는 날부터 필요합니다. 6세 미만은 차에서 유아보호용 장구를 써야 합니다. 신생아 때부터 뒤보기로 쓸 수 있고 우리 차에 단단히 고정되는지 확인하세요.',
+  stop:'뒤보기는 제품의 키나 몸무게 한도까지 되도록 오래 쓰고, 바구니형이 작아지면 다음 카시트로 바꾸세요.',
+  used:'사고 이력과 제조일을 확실히 알 수 없는 중고는 쓰지 마세요.',src:[LAW,SEAT]},
+ {id:'bed',t:'아기 침대',must:1,s:0,e:24,lead:60,each:1,h:'물려받기',
+  pick:'평평하고 단단한 매트리스를 고르고 베개, 이불, 인형, 범퍼는 넣지 않습니다. 쌍둥이도 따로 재울 자리를 마련하세요.',
+  stop:'키가 90cm쯤 되거나 난간을 넘으려 하면 바로 바꾸세요.',
+  used:'난간 흔들림, 빠진 나사, 리콜 여부를 확인하세요.',src:[SLEEP,CRIB]},
+ {id:'swaddle',t:'속싸개',s:0,e:3,lead:45,each:1,dev:1,h:'물려받기',
+  pick:'가슴에 손가락 두세 개가 들어갈 만큼 여유를 두고, 다리는 구부리고 벌릴 수 있게 감쌉니다. 무게를 넣은 제품은 쓰지 마세요.',
+  stop:'뒤집으려는 기미가 보이면 날짜와 관계없이 바로 그만 쓰세요. 빠르면 2개월에도 시작합니다.',src:[SWAD,SLEEP]},
+ {id:'clothes',t:'배냇저고리와 신생아 옷',must:1,s:0,e:3,lead:45,each:1,h:'물려받기',
+  pick:'금방 작아집니다. 신생아 크기는 몇 벌만 두고, 선물은 한두 치수 크게 받는 편이 좋아요.',stop:'손목과 발목이 드러나거나 단추가 당기면 다음 크기로 바꾸세요.'},
+ {id:'diaper',t:'기저귀',must:1,s:0,e:30,lead:30,each:1,h:'사기',
+  pick:'신생아 단계는 금방 지나가니 한 묶음씩 사세요. 허벅지에 자국이 남거나 자주 새면 다음 단계로 바꿀 때입니다.',stop:'배변 훈련이 끝나면 남은 묶음은 뜯지 않은 채로 나눔하기 좋아요.'},
+ {id:'bottle',t:'젖병과 세척 도구',must:1,s:0,e:15,lead:45,each:1,h:'사기',
+  pick:'아기마다 맞는 젖꼭지가 달라 처음에는 한두 개만 사서 맞는지 봅니다. 모유만 먹일 계획이면 급히 많이 살 필요는 없어요.',
+  stop:'12~18개월 사이에 젖병을 떼도록 권합니다. 6개월쯤부터 컵을 함께 연습하세요.',used:'젖꼭지는 새것을 쓰세요.',src:[CUP]},
+ {id:'pump',t:'유축기',s:0,e:6,lead:20,h:'빌리기',
+  pick:'모유 수유가 자리 잡는지 본 뒤 정해도 늦지 않습니다. 보건소에서 빌려 주는 곳이 있으니 먼저 물어보세요.',stop:'유축을 거의 하지 않게 되면 바로 돌려주세요.',used:'젖이 닿는 깔때기와 관은 새것으로 바꿉니다.'},
+ {id:'tub',t:'아기 욕조',must:1,s:0,e:6,lead:30,h:'물려받기',
+  pick:'바닥이 미끄럽지 않고 물을 버리기 쉬운 것을 고르세요. 욕조에 있는 동안에는 잠깐이라도 자리를 비우면 안 됩니다.',stop:'다리가 닿거나 스스로 앉으려 하면 작아진 것입니다.',tw:'하나로 한 명씩 씻기면 됩니다.'},
+ {id:'thermo',t:'체온계',must:1,s:0,lead:30,h:'사기',pick:'열이 날 때 급하게 사지 않도록 미리 갖춰 두세요. 재는 부위와 쓸 수 있는 월령을 설명서에서 확인합니다.',tw:'하나면 됩니다. 접촉하는 덮개는 아기마다 바꾸세요.'},
+ {id:'change',t:'기저귀 갈이대',s:0,e:9,lead:30,h:'물려받기',
+  pick:'없어도 바닥 매트로 충분합니다. 쓴다면 네 면에 5cm 이상 턱이 있고 흔들리지 않는 것을 고르고, 한 손은 늘 아기에게 두세요.',stop:'뒤집기 시작하면 바닥에서 가는 편이 안전합니다.',src:[TABLE],tw:'하나면 됩니다.'},
+ {id:'mobile',t:'모빌',s:0,e:5,lead:15,h:'물려받기',pick:'손이 닿지 않는 높이에 단단히 답니다.',stop:'5개월이 되거나, 그 전이라도 손과 무릎으로 몸을 일으키면 떼세요.',src:[ROOM]},
+ {id:'bouncer',t:'바운서',s:0,e:6,lead:15,dev:1,h:'빌리기',
+  pick:'깨어 있을 때 잠깐 앉혀 두는 용도입니다. '+RENT,
+  stop:'잠들면 평평한 잠자리로 옮기세요. 혼자 앉거나 몸을 일으키면 그만 쓰세요.',tw:'먼저 하나만 빌려 둘 다 좋아하는지 보세요.',src:[SLEEP,KCA,TOY]},
+ {id:'stroller',t:'유모차',s:1,e:36,lead:45,h:'사기',
+  pick:'신생아부터 태우려면 등받이가 거의 평평하게 눕혀져야 합니다. 현관, 엘리베이터, 차 트렁크에 들어가는지 재 보세요.',stop:'벨트를 끝까지 늘려도 조이거나 몸무게 한도에 이르면 바꾸세요.',
+  used:'브레이크, 바퀴, 벨트, 접었을 때 고정되는지 확인하세요.',tw:'쌍둥이용은 앞뒤형과 옆형의 폭이 다릅니다. 집 현관과 엘리베이터 문 폭부터 재세요.'},
+ {id:'carrier',t:'아기띠',s:1,e:18,lead:30,h:'물려받기',
+  pick:'몸무게 아래쪽 한도를 확인하고 부모가 직접 매 보세요. 아기 얼굴이 늘 보이고 턱이 가슴에 눌리지 않아야 합니다.',
+  stop:'몸무게 한도에 이르거나 부모 허리가 아프면 그만 쓰세요.',used:'버클과 박음질을 확인하세요.',tw:'부모가 한 명씩 안으려면 두 개가 편합니다.',src:[CARRY]},
+ {id:'vest',t:'수면조끼',s:3,e:24,lead:30,each:1,dev:1,h:'사기',
+  pick:'속싸개를 끊을 때 이불 대신 입힙니다. 팔이 자유로운 것을 고르고 무게를 넣은 제품은 피하세요.',stop:'목이나 팔 구멍이 커서 얼굴이 들어가거나, 작아서 조이면 바꾸세요.',src:[SWAD,SLEEP]},
+ {id:'mat',t:'바닥 매트',s:3,e:36,lead:30,dev:1,h:'사기',pick:'뒤집기 전에 깔아 두면 좋습니다. 방 크기를 재고 이음새가 벌어지지 않는지 보세요. 재우는 자리로는 쓰지 않습니다.',stop:'가장자리가 뜯겨 조각이 나오면 바꾸세요.',tw:'함께 쓰니 조금 넓게 잡으세요.',src:[HOME]},
+ {id:'teether',t:'치발기',s:4,e:14,lead:15,each:1,dev:1,h:'사기',pick:'한 덩어리로 되어 있고 씻기 쉬운 것을 고르세요. 목에 거는 제품은 피합니다.',stop:'갈라지거나 조각이 떨어지면 바로 버리세요.',used:'새것을 쓰세요.'},
+ {id:'saucer',t:'쏘서와 점퍼루',s:5,e:10,lead:20,dev:1,h:'빌리기',pick:'짧게 쓰고 자리를 많이 차지합니다. 바퀴가 없는 제품인지 확인하고, 앉힌 채 오래 두지 마세요. '+RENT,stop:'혼자 서거나 기어 나오려 하면 그만 쓰세요.',tw:'하나를 빌려 번갈아 태우면 됩니다.',src:[WALK,TOY]},
+ {id:'spoon',t:'이유식 숟가락, 그릇, 턱받이',must:1,s:5,e:18,lead:30,each:1,dev:1,h:'사기',
+  pick:'고개를 잘 가누고 받쳐 주면 앉을 수 있을 때 시작합니다. 4개월보다 일찍 시작하지 말고, 시작할 때는 영유아검진에서 물어보세요. 처음에는 숟가락과 작은 그릇이면 충분합니다.',stop:'혼자 떠먹기 시작하면 유아 식기로 바꾸세요.',src:[SOLID]},
+ {id:'chair',t:'아기 식탁의자',must:1,s:6,e:36,lead:30,each:1,dev:1,h:'물려받기',
+  pick:'다리가 넓게 벌어져 잘 넘어지지 않고 벨트가 있는 것을 고르세요. 앉힐 때마다 벨트를 채우고 혼자 두지 않습니다.',stop:'벨트를 채워도 스스로 일어서거나 몸무게 한도에 이르면 바꾸세요.',used:'벨트와 잠금장치가 온전한지 확인하세요.',src:[CHAIR]},
+ {id:'cup',t:'연습용 컵',must:1,s:6,e:24,lead:15,each:1,dev:1,h:'사기',pick:'이유식을 시작할 때 함께 연습합니다. 세게 빨아야만 나오는 것보다 빨대컵이나 작은 일반 컵이 연습에 좋습니다.',stop:'일반 컵으로 잘 마시면 정리하세요.',used:'새것을 쓰세요.',src:[CUP]},
+ {id:'tooth',t:'아기 칫솔',must:1,s:6,lead:15,each:1,dev:1,h:'사기',pick:'첫 이가 나면 씁니다. 이가 나는 시기는 아기마다 많이 다르니 미리 여러 개 살 필요는 없어요.',stop:'칫솔모가 벌어지면 새것으로 바꾸세요.'},
+ {id:'guard',t:'안전문, 모서리 보호대, 서랍 잠금',must:1,s:6,e:36,lead:45,dev:1,h:'사기',
+  pick:'기기 전에 달아 둡니다. 계단에는 벽에 단단히 고정하는 안전문을 쓰고, 접히는 주름식은 목이나 팔이 낄 수 있어 피하세요. 큰 가구와 TV는 벽에 묶으세요.',stop:'문을 넘거나 열 수 있게 되면 다른 방법으로 막으세요.',src:[GATE],tw:'집을 기준으로 필요한 만큼이면 됩니다.'},
+ {id:'yard',t:'놀이 울타리',s:7,e:18,lead:30,dev:1,h:'빌리기',pick:'집안일을 하는 동안 안전한 자리를 만들어 줍니다. 놓을 자리를 먼저 재 보세요. '+RENT,stop:'넘으려 하거나 밀고 다니면 치우세요.',tw:'둘이 놀 수 있게 넓은 것을 고르세요.',src:[WALK]},
+ {id:'shoes',t:'걸음마 신발',s:12,e:20,lead:0,each:1,dev:1,h:'사기',pick:'밖에서 혼자 걷기 시작하면 삽니다. 미리 사면 크기가 맞지 않기 쉬워요. 바닥이 얇고 잘 구부러지는 것을 고르세요.',stop:'발가락 끝에 여유가 없으면 다음 크기로 바꾸세요.'},
+ {id:'potty',t:'유아 변기와 발판',s:22,e:34,lead:30,dev:1,h:'물려받기',
+  pick:'보통 18~24개월에 신호를 알아차리기 시작합니다. 앉고 서고 바지를 내릴 수 있을 때 시작하고, 서두르지 마세요.',stop:'어른 변기에 발판으로 잘 앉으면 정리하세요.',tw:'함께 시작한다면 두 개가 편합니다.',src:[POTTY]},
+ {id:'kidbed',t:'유아 침대',s:24,lead:45,each:1,h:'물려받기',pick:'낮은 침대나 바닥 매트리스를 고르고 떨어질 곳을 막습니다. 아기 침대에서 잘 자면 급히 바꾸지 않아도 됩니다.',src:[CRIB,HOME]}];
+const NO=[
+ ['보행기','걷기를 돕지 않고 오히려 늦출 수 있습니다. 계단 추락과 화상 위험이 있어 미국소아과학회는 어른이 곁에 있어도 쓰지 말라고 합니다.',WALK],
+ ['베개, 이불, 범퍼, 잠자리 인형','돌 전에는 얼굴을 막을 수 있어 아기 침대에 넣지 않습니다. 추우면 수면조끼를 입히세요.',SLEEP],
+ ['재우는 용도의 역류방지쿠션과 경사 요람','10도 넘게 기울어진 곳은 재우기에 안전하지 않습니다. 한국소비자원도 30개 중 17개 제품에서 질식 우려를 확인했습니다.',KCA],
+ ['무게를 넣은 속싸개와 이불','가슴을 눌러 숨쉬기 어렵게 할 수 있습니다.',SWAD]];
+const byId=Object.fromEntries(ITEMS.map(x=>[x.id,x]));
+
+const fresh=()=>({birth:iso(addM(today,-5)),due:'',n:'1',st:{},sample:true,expected:false});
+let st=fresh(),editing=true;const opened=new Set();
+const inRange=b=>b!=null&&b<=today+300&&b>=addM(today,-60);
+const read=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}};
+const OKST={have:1,keep:1,gone:1,skip:1};
+const load=o=>{if(!o||typeof o!=='object'||parse(o.birth)==null)return false;
+  const s={};if(o.st&&typeof o.st==='object')for(const k in o.st)if(byId[k]&&OKST[o.st[k]]===1)s[k]=o.st[k];
+  st={birth:o.birth,due:parse(o.due)!=null?o.due:'',n:['1','2','3'].includes(String(o.n))?String(o.n):'1',st:s,sample:false,expected:o.expected===true};return true};
+const save=()=>{if(st.sample)return;try{localStorage.setItem(KEY,JSON.stringify(st))}catch{$('store').textContent='이 브라우저에서는 저장이 막혀 있어 페이지를 닫으면 체크한 내용이 사라집니다.'}};
+
+const usableDue=()=>{const b=parse(st.birth),d=parse(st.due);return b!=null&&d!=null&&d-b<=140&&b-d<=30?d:null};
+// 3주 이상 일찍 태어났으면 발달에 맞추는 용품은 예정일부터 센다
+const early=()=>{const b=parse(st.birth),d=usableDue();return d!=null&&d-b>=21?d:null};
+function place(x){
+  const b=x.dev?early()??parse(st.birth):parse(st.birth),s=addM(b,x.s),e=x.e==null?null:addM(b,x.e)-1,v=st.st[x.id];
+  const left=e==null?Infinity:e-today;
+  let at;
+  if(v==='gone'||v==='skip')at='done';
+  else if(v==='keep')at='using';
+  else if(v==='have')at=left<=30?'tidy':'using';
+  else if(today<s-x.lead)at='next';
+  // 쓸 날이 얼마 남지 않은 것은 새로 준비하라고 하지 않는다. 체크하지 않고 쓰고 있을 수 있으니 두 달 동안은 정리할 것에 보여 준다
+  else if(today>s&&left<Math.max(21,(e-s)/4))at=left<-60?'done':'tidy';
+  else at='prep';
+  return {...x,from:s,to:e,v,at,b};
+}
+const months=x=>x.s===0?(x.e==null?'태어나서부터 계속':'태어나서 '+x.e+'개월까지'):x.e==null?x.s+'개월부터':x.s+'~'+x.e+'개월';
+function when(x){
+  if(x.at==='tidy')return months(x)+', '+(x.to<today?'쓸 시기가 지났어요':md(x.to)+'쯤까지');
+  if(x.at==='using')return months(x)+(x.to==null?'':x.to<today?', 더 쓰는 중':', '+ym(x.to)+'쯤까지');
+  if(x.at==='done')return x.v==='gone'?'정리했어요':x.v==='skip'?'안 쓰기로 했어요':'쓸 시기가 거의 지나 새로 준비하지 않아도 돼요';
+  if(x.s===0&&x.from>today)return months(x)+', 태어나기 전에 준비하세요';
+  return months(x)+(x.from>today?', '+md(x.from)+'쯤부터':', 지금 쓸 시기예요');
+}
+const pct=(n,b)=>Math.max(0,Math.min(100,(n-b)/(addM(b,END)-b)*100));
+const cnt=x=>st.n==='1'?'':x.each?(st.n==='2'?'2개':'아기 수만큼'):'';
+function row(x){
+  const B=(v,t,c)=>`<button type="button" data-id="${x.id}" data-v="${v}" class="${c||''}" aria-label="${x.t} ${t}">${t}</button>`;
+  const btn={prep:B('have','있어요','main')+B('skip','안 쓸래요'),next:B('have','벌써 있어요')+B('skip','안 쓸래요'),using:B('gone','정리했어요')+B('','아직 없어요','link'),tidy:B('gone','정리했어요','main')+B('keep','더 쓸래요')+(x.v?'':B('skip','안 썼어요')),done:x.v?B('','되돌리기'):B('have','있어요')}[x.at];
+  const l=pct(x.from,x.b),r=x.to==null?100:pct(x.to+1,x.b),q=(a,b)=>b?`<div><dt>${a}</dt><dd>${b}</dd></div>`:'';
+  const lo=x.at!=='prep'&&x.at!=='tidy',bs=`<div class="btns">${btn}</div>`; // 급하지 않은 것은 눌러 펼쳤을 때만 버튼을 보여 준다
+  return `<li class="it${lo?' lo':''}" data-it="${x.id}"><details data-d="${x.id}" ${opened.has(x.id)?'open':''}><summary><span class="nm">${x.t}${x.must&&x.at==='prep'?'<em>꼭 필요</em>':''}</span><span class="how">${['prep','next'].includes(x.at)?x.h+(cnt(x)?', '+cnt(x):''):''}</span><span class="when">${when(x)}</span>${x.at==='done'?'':`<span class="rail" aria-hidden="true"><i class="${x.from<=today?'on':''}" style="left:${l}%;right:${100-r}%"></i>${today>=x.b&&today<=addM(x.b,END)?`<b style="left:${pct(today,x.b)}%"></b>`:''}</span>`}</summary>
+  <dl>${q('고를 때',x.pick)}${x.at==='tidy'?'':q('그만 쓸 때',x.stop)}${q('물려받거나 중고라면',x.used)}${st.n==='1'?'':q('쌍둥이라면',x.tw||(x.each?'아기마다 하나씩 필요합니다.':''))}${x.src?q('출처',x.src.map(([n,u])=>`<a href="${u}" target="_blank" rel="noopener">${n}</a>`).join(', ')):q('출처','시기는 흔히 쓰는 때로 잡은 참고값입니다.')}</dl>${lo?bs:''}</details>${x.at==='tidy'&&x.stop?`<p class="stop"><b>그만 쓸 신호</b> ${x.stop}</p>`:''}${lo?'':bs}</li>`;
+}
+const AXIS=()=>'<div class="axis" aria-hidden="true"><span style="left:0">출생</span><span style="left:33.33%">돌</span><span style="left:66.66%">두 돌</span><span style="left:100%">세 돌</span></div>';
+// 제때육아와 같은 아기: 누워 있다가, 6개월부터 앉고, 돌부터 선다
+const INK='stroke="#201a10" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"',svg=s=>'<svg viewBox="0 0 64 64">'+s+'</svg>';
+const face=(c,eyes)=>`<circle cx="32" cy="${c}" r="13" fill="#ffe3c9" ${INK}/><path d="M31 ${c-12}q-1-5 3-6" fill="none" ${INK}/><circle cx="24.5" cy="${c+4}" r="2.6" fill="#f3a08c"/><circle cx="39.5" cy="${c+4}" r="2.6" fill="#f3a08c"/>`+(eyes?`<circle cx="27.5" cy="${c}" r="1.7"/><circle cx="36.5" cy="${c}" r="1.7"/><path d="M29 ${c+5}q3 3 6 0" fill="none" ${INK}/>`:`<path d="M25 ${c}q2.5 2.5 5 0M34 ${c}q2.5 2.5 5 0M30.5 ${c+5}h3" fill="none" ${INK}/>`);
+const BABY=[svg(`<path d="M32 9c-13 0-18 9-18 20 0 14 6 34 18 34s18-20 18-34c0-11-5-20-18-20z" fill="#fff" ${INK}/>${face(26,0)}<path d="M15 37c8 7 22 8 34-1M19 48c9-1 18-5 26-11" fill="none" ${INK}/>`),
+ svg(`<path d="M20 60c-1-14 3-24 12-24s13 10 12 24z" fill="#c8432f" ${INK}/><path d="M22 60H11a4 4 0 010-8h10M42 60h11a4 4 0 000-8H43" fill="#ffe3c9" ${INK}/>${face(23,1)}`),
+ svg(`<path d="M27 50v12M37 50v12" stroke="#201a10" stroke-width="8"/><path d="M27 50v10M37 50v10" stroke="#ffe3c9" stroke-width="3.5"/><path d="M23 36L11 27M41 36l12-9" stroke="#201a10" stroke-width="8" stroke-linecap="round"/><path d="M23 36L11 27M41 36l12-9" stroke="#ffe3c9" stroke-width="3.5" stroke-linecap="round"/><path d="M22 53c-1-12 2-21 10-21s11 9 10 21z" fill="#c8432f" ${INK}/>${face(20,1)}`)];
+function age(b){let m=0;while(addM(b,m+1)<=today)m++;return [m,today-addM(b,m)]}
+function draw(){
+  tick();
+  const b=parse(st.birth),good=inRange(b),late=good&&st.expected&&b<=today,E=good?early():null;
+  const jet=read('baby-deadline-v1'),jb=jet&&jet.sample===false&&inRange(parse(jet.birth));
+  $('form').hidden=!editing;$('edit').hidden=editing;$('take').hidden=!(st.sample&&jb);
+  $('edit').textContent=good?md(b)+(b>today?' 예정':'생')+(st.n==='1'?'':st.n==='2'?', 쌍둥이':', 세쌍둥이 이상')+' 바꾸기':'날짜 바꾸기';
+  $('msg').textContent=!good?'태어나기 300일 전부터 만 5세까지 넣을 수 있어요. 날짜를 확인해 주세요.':st.sample?'지금은 5개월 아기로 보여 드리는 예시예요. 우리 아기 생일로 바꿔 보세요.':late?'예정일이 되었거나 지났어요. 태어났다면 실제 생일로 바꿔 주세요.':parse(st.due)!=null&&usableDue()==null?'출산예정일이 생일과 너무 달라 계산에 쓰지 않았어요.':E!=null?'예정일보다 '+(E-b)+'일 일찍 태어나, 발달에 맞추는 용품은 예정일로 계산했어요.':'';
+  $('main').hidden=$('hero').hidden=!good;if(!good)return;
+  const L=ITEMS.map(place),G={};for(const k of ['prep','tidy','using','next','done'])G[k]=L.filter(x=>x.at===k);
+  G.prep.sort((a,c)=>(c.must||0)-(a.must||0)||a.from-c.from);G.tidy.sort((a,c)=>a.to-c.to);G.using.sort((a,c)=>(a.to??1e9)-(c.to??1e9));G.next.sort((a,c)=>a.from-c.from);
+  const [m,d]=age(b);
+  $('age').innerHTML=(b>today?`<p>만나기까지</p><b>${b-today}일</b>`:`<p>${st.sample?'예시 아기는 지금':'우리 아기는 지금'}</p><b>${m?`<i>${m}개월</i> `:''}<i>${d||!m?d+'일':''}</i></b>`)+`<p>준비할 것 ${G.prep.length}가지${G.tidy.length?`, 정리할 것 ${G.tidy.length}가지`:''}</p>`;
+  $('baby').innerHTML=BABY[m<6||b>today?0:m<12?1:2].repeat(st.n==='1'?1:2);
+  for(const k of ['prep','tidy','using','next'])$('h-'+k).querySelector('small').textContent=G[k].length+'가지';
+  const nowUse=G.prep.filter(x=>x.from<=today),soon=G.prep.filter(x=>x.from>today);
+  $('prep').innerHTML=!G.prep.length?'<p class="empty">지금 준비할 것은 없어요.</p>':AXIS()+
+    (nowUse.length?`<div class="grp"><h3>지금 쓸 시기</h3>${nowUse.length>1&&!st.sample?'<button type="button" class="link" id="all">모두 있어요</button>':''}</div><ul>${nowUse.map(row).join('')}</ul>`:'')+
+    (soon.length?`<div class="grp"><h3>미리 준비</h3></div><ul>${soon.map(row).join('')}</ul>`:'');
+  $('tidy').innerHTML=G.tidy.map(row).join('');$('s-tidy').hidden=!G.tidy.length;
+  $('using').innerHTML=G.using.map(row).join('');$('s-using').hidden=!G.using.length;
+  $('next').innerHTML=G.next.map(row).join('')||'<li class="empty">이 표에 남은 용품이 없어요.</li>';
+  $('done').innerHTML=G.done.map(row).join('')||'<li class="empty">아직 없어요.</li>';$('h-done').textContent='끝난 것 '+G.done.length+'가지';
+}
+$('no').innerHTML=NO.map(([t,p,s])=>`<li><h3>${t}</h3><p>${p} <a href="${s[1]}" target="_blank" rel="noopener">${s[0]}</a></p></li>`).join('');
+
+const sync=()=>{$('birth').value=st.birth;$('due').value=st.due;$('n').value=st.n};
+let toastT,undo;
+function toast(t,u){undo=u;$('toast').firstChild.textContent=t;$('toast').lastChild.hidden=!u;$('toast').hidden=false;$('say').textContent=t;clearTimeout(toastT);toastT=setTimeout(()=>$('toast').hidden=true,6000)}
+// 다른 탭에서 바꾼 내용을 덮지 않는다
+const fromDisk=()=>{const o=read(KEY);if(!st.sample&&o&&o.birth===st.birth)load(o)};
+$('toast').lastChild.addEventListener('click',()=>{fromDisk();for(const [k,v] of undo||[])v?st.st[k]=v:delete st.st[k];save();$('toast').hidden=true;$('say').textContent='되돌렸어요.';draw();$('h-prep').focus({preventScroll:true})});
+function commit(){
+  const v=$('birth').value,n=parse(v);
+  if(!inRange(n)){$('msg').textContent='태어나기 300일 전부터 만 5세까지 넣을 수 있어요. 날짜를 확인해 주세요.';$('birth').focus();return}
+  let due=$('due').value;
+  // 출산 전에 넣은 예정일은 실제 생일로 바꾼 뒤에도 기억한다
+  if(n>today)due=v;else if(!due&&st.expected)due=st.birth;
+  if(st.sample)st.st={};
+  st={...st,birth:v,due,n:$('n').value,sample:false,expected:n>today};
+  editing=false;save();sync();draw();$('edit').focus({preventScroll:true});scrollTo(0,0);
+}
+$('form').addEventListener('submit',e=>{e.preventDefault();commit()});
+$('edit').addEventListener('click',()=>{editing=true;sync();draw();$('birth').focus()});
+$('take').addEventListener('click',()=>{const j=read('baby-deadline-v1');if(!j)return;$('birth').value=j.birth;$('due').value=parse(j.due)!=null?j.due:'';commit()});
+document.addEventListener('click',e=>{
+  if(e.target.id==='all'){
+    fromDisk();const a=ITEMS.map(place).filter(x=>x.at==='prep'&&x.from<=today).map(x=>[x.id,st.st[x.id]]);
+    a.forEach(([k])=>st.st[k]='have');save();draw();toast(a.length+'가지를 있는 것으로 옮겼어요.',a);$('h-prep').focus({preventScroll:true});return}
+  const t=e.target.closest('button[data-id]');if(!t)return;
+  if(st.sample){toast('먼저 우리 아기 생일을 넣어 주세요.');$('birth').focus();return}
+  const id=t.dataset.id,v=t.dataset.v,li=t.closest('li'),near=(li.nextElementSibling||li.previousElementSibling)?.dataset.it,sec=li.closest('section').querySelector('h2')||$('h-done');
+  fromDisk();const old=st.st[id];v?st.st[id]=v:delete st.st[id];opened.delete(id);save();draw();
+  toast(byId[id].t+({have:': 쓰는 중으로 옮겼어요.',keep:': 계속 쓰는 중으로 뒀어요.',gone:': 정리했어요.',skip:': 안 쓰는 것으로 뒀어요.'}[v]||': 되돌렸어요.'),[[id,old]]);
+  const f=near&&document.querySelector(`[data-it="${near}"] ${li.classList.contains('lo')?'summary':'.btns button'}`);(f&&f.offsetParent?f:sec).focus({preventScroll:true});
+});
+document.addEventListener('toggle',e=>{const i=e.target.dataset?.d;if(byId[i])e.target.open?opened.add(i):opened.delete(i)},true);
+const clear=()=>{st=fresh();editing=true;opened.clear();$('toast').hidden=true;sync();draw()};
+$('wipe').addEventListener('click',()=>{if(!confirm('생일과 체크한 내용을 모두 지울까요? 되돌릴 수 없어요.'))return;try{localStorage.removeItem(KEY)}catch{}clear();scrollTo(0,0);$('birth').focus()});
+addEventListener('storage',e=>{if(e.key!==KEY&&e.key!==null)return;if(!read(KEY))return clear();if(editing&&!st.sample)return;load(read(KEY));editing=false;sync();draw()});
+// 탭을 켜 둔 채 날짜가 바뀌면 다시 그린다
+const newDay=()=>{const was=today;tick();if(was!==today&&!(editing&&!st.sample))draw()};
+setInterval(newDay,6e4);document.addEventListener('visibilitychange',newDay);addEventListener('pageshow',newDay);
+if(load(read(KEY)))editing=false;
+sync();draw();
+}
+</script>
+</body>
+</html>
