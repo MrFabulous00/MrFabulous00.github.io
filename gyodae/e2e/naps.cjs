@@ -6,7 +6,7 @@ const phone=async(o={})=>{const c=await b.newContext({viewport:{width:390,height
 const T=(p,s)=>p.innerText(s),soon=async(f,m,ms=14000)=>{const t=Date.now();while(Date.now()-t<ms){if(await f().catch(()=>0))return ok(1,m);await new Promise(r=>setTimeout(r,150))}ok(0,m)};
 try{
 const A=await phone();await A.goto(U);await A.click('#make');await A.click('#names button:has-text("엄마")');await A.fill('#kidrows input','지안');await A.click('#addkid');await A.locator('#kidrows input').nth(1).fill('서안');await A.click('#kids .main');
-const B=await phone();await B.goto(A.url());await B.click('#names button:has-text("아빠")');await B.waitForSelector('#kidbar button');
+const B=await phone();await B.goto(A.url());await B.click('#names button:has-text("아빠")');await B.waitForSelector('#kidbar button',{timeout:14000});
 await A.click('#kidbar button:has-text("지안")');await A.click('[data-add=sleep]');await A.waitForTimeout(500);await B.click('[data-add=sleep]');await A.waitForTimeout(500);await A.click('[data-add=sleep]');
 const s=i=>B.innerText(`[data-f=sleep-${i}]`);await soon(async()=>/깨어/.test(await s(1))&&/자는 중/.test(await s(2)),'동시에 재운 뒤 깨우면 겹친 잠도 깸');await A.waitForTimeout(500);ok(/깨어/.test(await T(A,'#sleep .name')),'깨운 쪽도 깨어 있음',await T(A,'#sleep .name'));
 // 오래된 아이 정보는 새로 고쳐 30일 뒤에도 남는다

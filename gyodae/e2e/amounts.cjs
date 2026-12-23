@@ -31,7 +31,7 @@ await A.click('#feed');await A.fill('[name=ml]','95');await A.click('#edit .main
 const old=A.locator('#days li button',{hasText:'수유'}).last();await A.click('#hush');await A.waitForTimeout(300);await old.click();await A.fill('[name=ml]','60');await A.click('#edit .main');ok(!(await A.isVisible('#ask')),'지난 기록 고칠 때는 안 물음');
 // 모유
 await A.click('[data-add=feed]');await P(A,'모유 왼쪽');ok(/모유 왼쪽/.test(await T(A,'#feed .meta'))&&!(await A.locator('#toast .grid').count()),'모유는 양 없음');await A.click('[data-add=feed]');ok(!/ml/.test(await T(A,'#feed .meta')),'모유 다음엔 양 안 붙음');await P(A,'유축');ok(/유축 95ml/.test(await T(A,'#feed .meta')),'유축으로 바꾸면 기본 양');
-const n=await A.locator('#days li').count();ok(!/undefined|pref/.test(await T(A,'body')),'설정값이 기록으로 안 보임');
+await soon(async()=>/아빠/.test(await T(A,'#days')),'상대방 기록까지 받음');const n=await A.locator('#days li').count();ok(!/undefined|pref/.test(await T(A,'body')),'설정값이 기록으로 안 보임');
 await A.reload();await soon(async()=>/유축 95ml/.test(await T(A,'#feed .meta')),'새로고침 뒤 유지');
 await A.click('#menu');await A.click('#rotate');await soon(async()=>A.url()!==link&&/바꿨어요/.test(await T(A,'#toast')),'새 링크');ok((await A.locator('#days li').count())===n,'기록 수 그대로');await A.click('#menu');ok(/95ml/.test(await T(A,'#nowml')),'링크 바꿔도 기본 유지');
 await A.click('#setml');await A.fill('#defml','');await A.click('#amount .main');await A.click('[data-add=feed]');ok(/유축/.test(await T(A,'#feed .meta'))&&!/ml/.test(await T(A,'#feed .meta')),'기본을 비우면 양 없이 기록',await T(A,'#feed .meta'));

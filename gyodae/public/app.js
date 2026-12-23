@@ -734,6 +734,7 @@ $('rotate').onclick = async () => {
     if (old !== B) throw Error('left');
     store.set('b:' + secret, { v: VER, seq: 0, okAt: old.okAt, used: [...old.used], twice: old.twice, events: list });
     store.set('x:' + old.secret, { seq, to: secret });
+    store.set('last', secret);   // 기록을 다 옮겼으니, 지금 닫아도 다음에는 새 보드를 연다
     for (const x of store.keys('x:')) if (store.get(x)?.to === old.secret) store.set(x, { ...store.get(x), to: secret });
     made = null; store.del('quiet'); await enter(secret); const left = [...old.out];
     bring(left.map(([id, o]) => [id, o.ev])); left.forEach(([id]) => store.del('o:' + old.secret + ':' + id));
@@ -770,7 +771,8 @@ $('make').onclick = async () => {
   $('make').disabled = true;
   try {
     const secret = randomId(); await call('POST', 'board', (await openKeys(secret)).token);
-    store.del('quiet'); store.del('noname'); await enter(secret); if (!me) await askName(); await askKids();
+    store.set('last', secret);   // 첫 확인이 끝나기 전에 닫아도 방금 만든 보드를 잃지 않게 한다
+    store.del('quiet'); store.del('noname'); await enter(secret); saveBoard(); if (!me) await askName(); await askKids();
   } catch (e) { $('startmsg').textContent = e.status === 429 ? '잠시 뒤에 다시 눌러주세요.' : '연결이 안 돼 만들지 못했어요. 인터넷을 확인하고 다시 눌러주세요.'; }
   $('make').disabled = false;
 };

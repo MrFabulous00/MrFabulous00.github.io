@@ -28,7 +28,7 @@ await B.click('[data-add=sleep]');ok((await title(B))==='서안 잠든 시각을
 await V(A,'지안');await A.click('[data-add=sleep]');await soon(async()=>/깨어/.test(await L(B,'sleep',1))&&/자는 중/.test(await L(B,'sleep',2)),'한 명만 깸');
 // 약
 await B.click('[data-add=med]');ok(/지안 .*전/.test(await T(B,'#medlist')),'약 목록에 아이',await T(B,'#medlist'));await B.click('#medlist button');ok(await B.isVisible('#meds')&&B.dlg.length===0&&await B.locator('#medwho.bad').count()===1,'안 고르면 기록 안 됨');await B.screenshot({path:O+'/twinmed.png'});await B.click('#medpick button:text-is("서안")');ok(!/지안/.test(await T(B,'#medlist')),'고른 아이 것만');await B.fill('#medname','해열제');await B.click('#meds .main');ok(B.dlg.length===0&&/해열제/.test(await L(B,'med',2)),'다른 아이면 중복 아님',B.dlg);
-B.no=true;await B.click('[data-add=med]');await B.click('#medpick button:text-is("둘 다")');await B.click('#medlist button');ok(B.dlg.length===1&&/지안 해열제: 엄마.*\n서안 해열제: 아빠/.test(B.dlg[0]),'둘 다면 아이마다 중복 확인',B.dlg);await B.click('#meds [data-close]');B.no=false;
+B.no=true;await B.click('[data-add=med]');await B.click('#medpick button:text-is("둘 다")');await B.click('#medlist button');await soon(async()=>B.dlg.length>0,'중복 확인창 뜸',6000);ok(B.dlg.length===1&&/지안 해열제: 엄마.*\n서안 해열제: 아빠/.test(B.dlg[0]),'둘 다면 아이마다 중복 확인',B.dlg);await B.click('#meds [data-close]');B.no=false;
 await V(A,'서안');await A.click('[data-add=med]');ok(await A.getAttribute('#medpick button:nth-child(2)','aria-pressed')==='true','보던 아이가 골라져 있음');await A.click('#meds [data-close]');
 // 목록과 고치기
 ok(!/지안/.test(await T(A,'#days')),'한 아이 화면은 그 아이 기록만');ok(/지안\s*수유/.test(await T(B,'#days'))&&/지안 수유 \d번/.test(await T(B,'#days')),'둘 다 화면은 이름 붙음');

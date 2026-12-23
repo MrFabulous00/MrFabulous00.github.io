@@ -19,7 +19,7 @@ await soon(async()=>(await T(A,'#sleep .name'))==='자는 중'&&/아빠/.test(aw
 await A.click('[data-add=sleep]');await soon(async()=>(await T(B,'#sleep .name'))==='깨어 있어요','상대가 깨움');
 // 약
 await A.click('[data-add=med]');await soon(async()=>/확인했어요/.test(await T(A,'#medstate')),'약 확인 문구');await A.fill('#medname','<img src=x>해열제');await A.press('#medname','Enter');ok(/<img src=x>해열제/.test(await T(A,'#med .meta')),'태그는 글자로');
-await soon(async()=>/해열제/.test(await T(B,'#med .meta')),'약 반영');B.no=true;await B.click('[data-add=med]');await B.screenshot({path:O+'/med.png'});await B.click('#medlist button');ok(B.dlg.length===1&&/엄마, .*이미 기록/.test(B.dlg[0]),'한 시간 안 중복 확인',B.dlg);ok(await B.isVisible('#meds'),'취소하면 기록 안 함');await B.click('#meds [data-close]');B.no=false;
+await soon(async()=>/해열제/.test(await T(B,'#med .meta')),'약 반영');B.no=true;await B.click('[data-add=med]');await B.screenshot({path:O+'/med.png'});await B.click('#medlist button');await soon(async()=>B.dlg.length>0,'중복 확인창 뜸',6000);ok(B.dlg.length===1&&/엄마, .*이미 기록/.test(B.dlg[0]),'한 시간 안 중복 확인',B.dlg);ok(await B.isVisible('#meds'),'취소하면 기록 안 함');await B.click('#meds [data-close]');B.no=false;
 // 오프라인
 await A.context().setOffline(true);await A.click('[data-add=pee]');await soon(async()=>await A.isVisible('#warn')&&/1건은 연결되면/.test(await T(A,'#warn')),'끊김 경고');await A.click('[data-add=med]');ok(/직접 물어보세요/.test(await T(A,'#medstate')),'끊긴 채 약 경고');await A.screenshot({path:O+'/offmed.png'});await A.click('#meds [data-close]');await A.screenshot({path:O+'/off.png'});
 await A.context().setOffline(false);await A.evaluate(()=>dispatchEvent(new Event('online')));await soon(async()=>!(await A.isVisible('#warn')),'다시 연결');await soon(async()=>/엄마/.test(await T(B,'#pee .meta')),'밀린 기록 전달');

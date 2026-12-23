@@ -15,6 +15,8 @@ const M=await phone({hasTouch:true,isMobile:true});await M.addInitScript(()=>{na
 // 다른 집 링크를 열어도 쓰던 보드를 잃지 않는다
 M.no=true;await M.goto('about:blank');await M.goto(mine);await soon(async()=>M.url()===own,'취소하면 쓰던 보드');ok(M.dlg.length===1&&/쓰던 보드와 다른 보드/.test(M.dlg[0]),'다른 보드 확인',M.dlg);await M.goto('about:blank');await M.goto(U);await soon(async()=>M.url()===own,'다음에 열어도 쓰던 보드');
 M.no=false;await M.goto('about:blank');await M.goto(mine);await soon(async()=>M.url()===mine,'확인하면 새 보드');M.dlg.length=0;await M.goto('about:blank');await M.goto(own);await soon(async()=>M.url()===own&&await M.isVisible('#board'),'한 번 연 보드끼리는 안 물음');ok(!M.dlg.length,'확인창 없음',M.dlg);
+// 만들자마자, 첫 확인이 끝나기 전에 닫아도 만든 보드를 잃지 않고 초대받은 사람으로 보지 않는다
+const Q=await phone();let hold=true;await Q.route('**/api/events**',r=>hold?r.abort():r.continue());await Q.goto(U);await Q.click('#make');await Q.waitForSelector('#names button');const fresh=Q.url();await Q.goto('about:blank');hold=false;await Q.goto(U);await soon(async()=>Q.url()===fresh&&await Q.isVisible('#names button'),'만들자마자 닫아도 그 보드');ok(!(await Q.isVisible('#joined')),'만든 사람에게 초대 안내 안 함');await Q.click('#names button');await Q.waitForFunction(()=>!document.querySelector('[data-add=feed]').disabled);await Q.click('#menu');await Q.click('#wipe');await soon(()=>Q.isVisible('#make'),'방금 만든 보드 지우기');
 // 초대받은 게 아니면 새로 만들기
 const C=await phone();await C.goto(mine);await C.waitForSelector('#joined');ok(await C.isVisible('#joined'),'초대받은 보드 안내');await C.screenshot({path:O+'/joined.png'});await C.click('#notmine');ok(await C.isVisible('#make')&&C.url()===U,'새로 만들기',C.url());ok(!(await C.evaluate(()=>Object.keys(localStorage).filter(k=>/gyodae:(b|o|last)/.test(k)).length)),'남의 보드가 안 남음');
 // 앱 안 브라우저
