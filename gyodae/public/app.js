@@ -290,7 +290,7 @@ function setAgo(row, s, none) {
 function paintRow(row, k, last, t, full) {
   row.disabled = !last; row.dataset.id = last?.[0] ?? ''; const e = last?.[1];
   setAgo(row, e ? ago(t - e.at) : nothing(), !e);
-  row.querySelector('.meta').textContent = !e ? '' : full ? [detail(e), when(e.at, t), e.by].filter(Boolean).join(', ') : detail(e);
+  row.querySelector('.meta').textContent = !e ? '' : full ? [detail(e), when(e.at, t), e.by].filter(Boolean).join(', ') : k === 'feed' ? [when(e.at, t), detail(e)].filter(Boolean).join(', ') : detail(e);
 }
 function paintSleep(row, last, t, i) {
   const e = last?.[1], open = !!e && !e.end, n = nameOf(i);
@@ -342,6 +342,20 @@ function paintAxis(t) {
   }
   $('axis').replaceChildren(...out, el('span', {}, '지금'));
 }
+// 하루 요약: 아이마다 한 줄. 먹은 양은 ml로 적은 수유만 더한다
+function sums(xs) {
+  const sum = ys => {
+    const n = f => ys.filter(([, e]) => f(e)).length, ml = ys.reduce((a, [, e]) => a + (e.ml ?? 0), 0);
+    return [['수유', n(e => e.k === 'feed'), ml], ['소변', n(e => e.v === 'pee')], ['대변', n(e => e.v === 'poo')], ['약', n(e => e.k === 'med')]].filter(q => q[1]).map(q => q[0] + ' ' + q[1] + '번' + (q[2] ? ' ' + q[2] + 'ml' : '')).join(', ');
+  };
+  return target().map(i => [i, sum(xs.filter(([, e]) => kidOf(e) === i))]).filter(q => q[1]).map(([i, q]) => isAll() ? nameOf(i) + ' ' + q : q);
+}
+function paintYday(list, t) {
+  const y = dayStart(dayStart(t) - 1), xs = list.filter(([, e]) => dayStart(e.at) === y);
+  $('yday').hidden = !xs.length;
+  fill($('yday').lastElementChild, sums(xs).map(s => el('span', {}, s)), 'yday');
+}
+$('yday').onclick = () => { const h = $('days').querySelector(`[data-day="${dayStart(dayStart(now()) - 1)}"]`); h?.scrollIntoView(); h?.focus({ preventScroll: true }); };
 let logSig = '';
 function paintLog(list, t) {
   const groups = new Map();
@@ -352,12 +366,8 @@ function paintLog(list, t) {
   logSig = sig;
   const focus = document.activeElement?.dataset?.id;
   $('days').replaceChildren(...shown.length ? shown.flatMap(([d, xs]) => {
-    const sum = ys => {
-      const n = f => ys.filter(([, e]) => f(e)).length;
-      return [['수유', n(e => e.k === 'feed')], ['소변', n(e => e.v === 'pee')], ['대변', n(e => e.v === 'poo')], ['약', n(e => e.k === 'med')]].filter(q => q[1]).map(q => q[0] + ' ' + q[1] + '번').join(', ');
-    };
-    const sums = target().map(i => [i, sum(xs.filter(([, e]) => kidOf(e) === i))]).filter(q => q[1]).map(([i, q]) => el('p', { className: 'sum' }, isAll() ? nameOf(i) + ' ' + q : q));
-    return [el('h3', {}, dayText(d, t)), ...sums, el('ul', {}, ...xs.map(([id, e]) => {
+    const h = el('h3', { tabIndex: -1 }, dayText(d, t)); h.dataset.day = d;
+    return [h, ...sums(xs).map(s => el('p', { className: 'sum' }, s)), el('ul', {}, ...xs.map(([id, e]) => {
       const info = detail(e), b = el('button', { type: 'button', className: 'k-' + slot(e) }, icon(slot(e)), el('span', {}, isLost(e) || isAll() ? el('b', { className: 'kid' }, isLost(e) ? '뺀 아이' : nameOf(kidOf(e))) : null, SLOT[slot(e)] + (info ? ' ' + info : '')), el('time', {}, clockText(e.at)), el('small', {}, e.by));
       b.dataset.id = id; return el('li', {}, b);
     }))].filter(Boolean);
@@ -382,7 +392,7 @@ function paint() {
   z.dataset.whose = whose;
   z.querySelector('span').textContent = night ? '잠 끝' : '잠 시작'; z.querySelector('use').setAttribute('href', night ? '#i-wake' : '#i-sleep');
   if (!isAll()) { paintLanes(list, t); paintAxis(t); }
-  paintLog(every.filter(x => list.includes(x) || isLost(x[1])), t); paintState();
+  paintYday(list, t); paintLog(every.filter(x => list.includes(x) || isLost(x[1])), t); paintState();
   $('invite').hidden = gone || !B.okAt || !!store.get('quiet') || every.some(([, e]) => e.by !== me);
   $('naming').hidden = gone || !B.okAt || !$('invite').hidden || !!store.get('noname') || K.length > 1 || !!K[0].name;
   // 아이가 몇 명인지 서버에서 한 번은 받아야 엉뚱한 아이에게 기록하지 않는다
@@ -404,6 +414,12 @@ const rest = () => { clearTimeout(toastTimer); toastTimer = setTimeout(() => $('
 const hush = () => { Q = null; $('toast').classList.remove('on'); };
 const recent = () => Q.ids.map(id => [id, B.events.get(id)]).filter(x => x[1]);
 const bottle = e => e.v === 'formula' || e.v === 'pumped';
+// 지금 기록한 수유 바로 앞의 수유. 시각을 앞당기면 그 시각보다 앞선 것을 찾는다
+function prevFeed(e) {
+  const p = live().find(([id, x]) => x.k === 'feed' && kidOf(x) === kidOf(e) && !Q.ids.includes(id) && x.at <= e.at)?.[1];
+  const who = K.length > 1 ? nameOf(kidOf(e)) + ' ' : '';
+  return el('p', { className: 'prev' }, who + '직전 수유 ', ...p ? [el('b', {}, [when(p.at, now()), detail(p)].filter(Boolean).join(', ')), (p.v === 'breast' || p.ml ? '' : ', 양은 안 적었어요') + ', ' + span(e.at - p.at) + ' 전'] : ['기록이 없어요']);
+}
 // 기록한 자리에서 한 번 더 눌러 누구인지, 종류, 양, 시각을 덧붙인다. 저장 버튼은 없다
 function paintQuick() {
   const evs = recent().map(x => x[1]), e = evs[0], f = $('toast').contains(document.activeElement) && document.activeElement.dataset.q;
@@ -414,7 +430,7 @@ function paintQuick() {
   const line = (name, xs) => el('div', { className: 'pick', role: 'group', ariaLabel: name }, ...xs.map(([label, on, act, off]) => {
     const b = el('button', { type: 'button', disabled: !!off, ariaPressed: String(on), onclick: () => typeof act === 'function' ? change(act) : setWho(act) }, label); b.dataset.q = name + label; return b;
   }));
-  const out = [];
+  const out = e.k === 'feed' ? evs.map(prevFeed) : [];
   if (K.length > 1 && (e.k === 'feed' || e.k === 'diaper')) out.push(el('p', { className: 'cap' }, '누구 기록인가요?'), line('누구', [...K.map(k => [nameOf(k.i), kids.length === 1 && kids[0] === k.i, [k.i]]), [allText(), kids.length === K.length, K.map(k => k.i)]]));
   if (e.k === 'feed') {
     const side = (v, s) => [each(x => x.side === s), () => ({ v, side: s })], jar = v => [each(x => x.v === v), x => ({ v, ml: x.ml ?? mlOf(kidOf(x)) })];
