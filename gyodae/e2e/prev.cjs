@@ -27,7 +27,7 @@ await A.click('[data-add=feed]');s=(await prev(A))[0];ok(/모유 왼쪽/.test(s)
 await A.click('[data-add=pee]');ok(!(await prev(A)).length,'수유가 아니면 보이지 않음');await A.click('#undo');
 // 어제
 await seed(A,[{k:'feed',v:'formula',ml:110,at:Y+9*H},{k:'feed',v:'formula',ml:130,at:Y+13*H},{k:'feed',v:'breast',side:'R',at:Y+17*H},{k:'diaper',v:'pee',at:Y+10*H},{k:'med',name:'비타민',at:Y+11*H}]);
-await A.reload();await soon(()=>A.isVisible('#yday'),'어제 버튼');s=await T(A,'#yday');
+await A.reload();await soon(async()=>/소변 1번/.test(await T(A,'#yday')),'어제 버튼');s=await T(A,'#yday');
 const y=await A.evaluate(y=>{const n=document.querySelector(`#days [data-day="${y}"]`);const x=[];for(let e=n.nextElementSibling;e&&e.tagName!=='H3';e=e.nextElementSibling)x.push(e);return {sum:x[0].innerText,n:x.at(-1).children.length}},Y);
 ok(/수유 \d+번 \d+ml, 소변 1번, 약 1번/.test(s)&&s.includes(y.sum),'어제 요약이 목록과 같음',[s,y]);
 await A.screenshot({path:O+'/yday.png'});await A.click('#yday');await wait(400);const top=await A.locator(`#days [data-day="${Y}"]`).evaluate(e=>[e.innerText,e.getBoundingClientRect().top,document.activeElement===e]);
