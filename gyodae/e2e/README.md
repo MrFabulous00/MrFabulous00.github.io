@@ -19,6 +19,7 @@ node e2e/phones.cjs e2e/out
 | 파일 | 확인하는 것 |
 |---|---|
 | `phones` `amounts` `twins` `share` | 기본 흐름, 수유량, 쌍둥이, 초대와 소개 |
+| `prev` | 직전 수유 표시, 어제 기록 보기 |
 | `move` | 옛 주소에서 새 주소로 넘어오기 |
 | `sex` | 성별 고르기와 그림 |
 | `naps` `taps` | 겹친 잠, 두 번 누름, 누르는 중 갱신 |
